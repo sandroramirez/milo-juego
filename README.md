@@ -2,12 +2,13 @@
 
 Juego 3D para el navegador. Eres Milo, un perro salchicha chocolate que aprende trucos con el cuerpo y le devuelve la alegría a su casa.
 
-Dos capítulos jugables, siete trucos y diez galletas escondidas:
+Tres capítulos jugables y veinte galletas escondidas:
 
 1. **La casa.** Despierta la atención de la abuela, aprende a sentarte y encuentra tu correa por el olor.
 2. **El jardín.** Despierta a tu hermano, un pitbull marrón clarito, juega con él, pasa bajo el seto, desentierra su cuerda y devuelvan juntos el agua a la fuente.
+3. **El parque.** Lucía y Mateo se pelearon porque el viento rompió su cometa. Cambia entre Milo y su hermano, reúne los tres pedazos en el orden que quieras, haz que los niños se reconcilien y vuelve a volarla.
 
-El avance y las galletas se guardan al llegar al jardín. En la pausa hay una pista por galleta. Encontrar las diez da un pañuelo a cada perro.
+El avance y las galletas se guardan desde el jardín. La portada permite continuar o elegir capítulo. En la pausa hay una pista por galleta. Las diez de la casa y el jardín dan un pañuelo a cada perro; las diez del parque, gafas de piloto.
 
 ## Publicarlo en GitHub Pages
 
@@ -48,6 +49,7 @@ Luego abre `http://localhost:8000`.
 | Oler | E | Oler | RB |
 | Dar la pata | F | Pata | X |
 | Ladrar | Espacio | Ladrar | A |
+| Cambiar de perro (parque) | R | Cambiar | Y |
 | Cambiar la vista | V o rueda | Lupa o pellizco | |
 
 Los trucos salen de combinar posturas:
@@ -55,9 +57,11 @@ Los trucos salen de combinar posturas:
 - **Sentarse:** agacharse + hocico arriba.
 - **Invitar a jugar:** agacharse + pata.
 - **Excavar:** oler + pata.
+- **Morder la pelota:** oler junto a ella. Ladrar la suelta.
+- **Llamar al otro perro (parque):** ladrar.
 - **Reptar:** agacharse y avanzar.
 
- Las teclas se cambian en la pausa (Esc).
+Las teclas se cambian en la pausa (Esc).
 
 ## Carpetas
 

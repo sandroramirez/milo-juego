@@ -39,5 +39,5 @@ export function vestir(raiz, { capas = 10, largo = .0042, escala = 1 } = {}) {
     const f = new THREE.SkinnedMesh(g, fm); f.name = 'pelo_' + o.name; f.bind(o.skeleton, o.bindMatrix); f.frustumCulled = false; f.receiveShadow = true; f.renderOrder = 2; nuevas.push([o, f]); mats.push(fm);
   });
   for (const [o, f] of nuevas) { f.position.copy(o.position); f.quaternion.copy(o.quaternion); f.scale.copy(o.scale); o.parent.add(f); }
-  return { mallas: nuevas.map(n => n[1]), capas(n) { for (const [, f] of nuevas) { f.geometry.instanceCount = n; f.visible = n > 0; } } };
+  return { mallas: nuevas.map(n => n[1]), total: capas, capas(n) { for (const [, f] of nuevas) { f.geometry.instanceCount = n; f.visible = n > 0; } } };
 }

@@ -149,7 +149,9 @@ export class Milo {
       const R = b.w; if (b.padre) { b.o.quaternion.copy(q1.copy(b.padre.w).multiply(b.padre.q).invert()).multiply(q2.copy(R).multiply(b.q)); b.o.position.copy(b.wp).sub(b.padre.wp).applyQuaternion(q1.copy(b.padre.w).multiply(b.padre.q).invert()); }
       else { b.o.quaternion.copy(b.baseQ).multiply(q2.copy(R).multiply(b.q)); b.o.position.copy(b.wp).applyMatrix4(b.base); }
     }
-    this.grupo.position.copy(this.pos); this.grupo.rotation.y = this.rumbo; this.grupo.updateMatrixWorld(true);
+    if (this.alt && !this.enAire) this.pos.y = this.alt(this.pos.x, this.pos.z) + (this.sube || 0);
+    this.grupo.position.copy(this.pos); this.grupo.quaternion.setFromAxisAngle(Y, this.rumbo); if (this.voltea) this.grupo.quaternion.multiply(q1.setFromAxisAngle(X, this.voltea));
+    if (this.alt && !this.enAire) { const e = .16 * this.c.k, x = this.pos.x, z = this.pos.z; t1.set(this.alt(x - e, z) - this.alt(x + e, z), 2 * e, this.alt(x, z - e) - this.alt(x, z + e)).normalize(); (this.pend ||= V(0, 1, 0)).lerp(t1, 1 - Math.exp(-10 * dt)).normalize(); this.grupo.quaternion.premultiply(q1.setFromUnitVectors(Y, this.pend)); } this.grupo.updateMatrixWorld(true);
     this.boca.set(...this.c.boca).applyQuaternion(cab.w).add(cab.wp); this.grupo.localToWorld(this.boca);
     this.Rv = Rv; this.Cv = Cv; this.Pz = Pz; this.S = S; this.C = C; this.N = N; this.U = U; this.Pt = Pt;
   }

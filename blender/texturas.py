@@ -90,3 +90,14 @@ def jardin():
     ve=np.clip(1-dx*60,0,1)*.5+np.clip(1-np.abs(((yy*7+dx*7)%1)-.5)*9,0,1)*.18;c=np.array((104,148,60))*(1+.25*ve)[...,None]*(.86+.2*fbm(256,256,6,seed=95))[...,None]
     h[...,:3]=np.clip(c,0,255);h[...,3]=(a*255).astype('uint8');Image.fromarray(h).save(f'{T}/hoja_suelta.png')
 if __name__=='__main__':jardin()
+
+def parque():
+    n=1024;y,x=np.mgrid[0:n,0:n]
+    save('arena',mix((206,176,128),(232,208,164),fbm(n,n,9,(4,4),seed=101))*(.9+.2*fbm(n,n,9,(90,90),seed=102))[...,None],86)
+    # adoquín en espiga
+    c=n//8;a=((x//c+y//c)%2);u=np.where(a==0,x%c,y%c);v=np.where(a==0,y%(c//2),x%(c//2));d=np.minimum(np.minimum(u,c-u),np.minimum(v,c//2-v));j=np.clip((5-d)/4,0,1);k=((x//c)*7+(y//c)*13+(np.where(a==0,y,x)%c)//(c//2)*5)%9/9.
+    im=mix((186,120,92),(214,158,124),k*.7+fbm(n,n,8,seed=103)*.3)*(.86+.28*fbm(n,n,9,(70,70),seed=104))[...,None];save('adoquin',im*(1-j[...,None])+np.array((120,104,88))*j[...,None],86)
+    save('concreto',mix((158,156,150),(190,187,178),fbm(n,n,9,(3,3),seed=105))*(.88+.24*fbm(n,n,9,(90,90),seed=106))[...,None],86)
+    f=fbm(512,512,8,(10,10),seed=107)[...,None]
+    for nm,c_ in(('p_rojo',(200,62,50)),('p_amarillo',(240,182,58)),('p_azul',(48,112,164)),('p_verde',(60,132,92))):save(nm,np.array(c_)*(.9+.2*f))
+if __name__=='__main__':parque()
