@@ -98,7 +98,7 @@ export class Milo {
     this.parpadeo -= dt; if (this.parpadeo < 0) this.parpadeo = 1.6 + Math.random() * 3.6; const pk = this.parpadeo < .16 ? Math.sin(Math.PI * this.parpadeo / .16) : 0; this.cierra = hacia(this.cierra, this.cierraOjos, 7, dt);
     const lid = Math.max(pk, this.cierra, lad * .35, mas ? .25 : 0) - U * .10;
     if (Math.random() < dt * .8) this.sacada.set((Math.random() - .5) * .25, (Math.random() - .5) * .12, 0);
-    for (const s of ['L', 'R']) { const sg = s === 'L' ? 1 : -1; this.gira('lidU' + s, X, lid * 1.02); this.gira('lidD' + s, X, -lid * .28); this.gira('eye' + s, Y, clamp(this.sacada.x + (my - this.mira.y) * .5, -.28, .28)); this.gira('eye' + s, X, -clamp(this.sacada.y + U * .16 + mp * .15, -.2, .24)); }
+    for (const s of ['L', 'R']) { const sg = s === 'L' ? 1 : -1; const ej = t1.set(.80, 0, -sg * .57).normalize(), gr = 1 + .075 * clamp(lid * 1.6); this.gira('lidU' + s, ej, lid * 1.04); this.gira('lidD' + s, ej, -lid * .34); H['lidU' + s].o.scale.setScalar(gr); H['lidD' + s].o.scale.setScalar(gr); this.gira('eye' + s, Y, clamp(this.sacada.x + (my - this.mira.y) * .5, -.28, .28)); this.gira('eye' + s, X, -clamp(this.sacada.y + U * .16 + mp * .15, -.2, .24)); }
     // cola
     const animo = this.alegria; this.colaF = lerp(5, 21, animo); this.colaA = hacia(this.colaA ?? .2, lerp(.05, .62, animo) * (1 - corre * .45) * (this.duerme ? .05 : 1) * this.c.cola, 3, dt); this.cola += dt * this.colaF;
     this.gira('tail1', X, (lerp(.10, .62, animo) + this.c.reposo) * (1 - Pz) + Rv * .35 + S * -.05 - (S > .5 ? .30 * S : 0));
