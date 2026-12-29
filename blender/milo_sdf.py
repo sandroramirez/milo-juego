@@ -1,5 +1,6 @@
 """Forma de Milo: volúmenes suaves (SDF) -> mallas. Ejes: x lado, f adelante, z arriba (metros)."""
 import numpy as np
+from mathutils import Vector,noise
 from skimage.measure import marching_cubes
 def L(v): return np.array(v,dtype=np.float32)
 class Field:
@@ -41,7 +42,7 @@ def body():
     c=g.cap
     # tronco: pecho profundo, lomo largo, vientre recogido
     g.add(g.tube([(0,-.232,.166),(0,-.17,.168),(0,-.09,.170),(0,0,.166),(0,.085,.160),(0,.150,.166),(0,.196,.222),(0,.232,.268),(0,.262,.300)],
-                 [.053,.0675,.0705,.0745,.081,.071,.054,.0455,.041],[.98,.98,.98,.96,.92,.92,.92,.95,.98],46))
+                 [.054,.0695,.0740,.0790,.084,.073,.054,.0455,.041],[.98,.98,.98,.96,.92,.92,.92,.95,.98],46))
     g.add(g.ell((0,.165,.135),(.045,.042,.052)),.05)           # quilla del pecho
     g.add(g.ell((0,.128,.212),(.046,.070,.034)),.06)           # cruz
     # cabeza
@@ -97,12 +98,81 @@ def ear(s):
     # solapa: caps aplanados en x, ancha abajo
     from scipy.interpolate import PchipInterpolator as I
     u=[0,.2,.5,.8,1];q=np.linspace(0,1,14);d=None
-    X=I(u,[.034,.0515,.0610,.0650,.0655])(q);Fo=I(u,[.268,.268,.270,.274,.276])(q);Z=I(u,[.337,.327,.294,.258,.234])(q);R=I(u,[.012,.021,.0285,.0320,.0265])(q);W=I(u,[.36,.20,.135,.115,.12])(q)
+    X=I(u,[.034,.0515,.0610,.0650,.0655])(q);Fo=I(u,[.268,.268,.270,.274,.276])(q);Z=I(u,[.337,.327,.294,.258,.234])(q);R=I(u,[.013,.023,.0315,.0350,.0290])(q);W=I(u,[.36,.20,.135,.115,.12])(q)
     for i in range(13):
         e=g.cap((s*X[i],Fo[i],Z[i]),(s*X[i+1],Fo[i+1],Z[i+1]),R[i],R[i+1],W[i]);d=e if d is None else np.minimum(d,e)
     g.add(d)
     # pliegue frontal
     g.add(g.cap((s*.049,.284,.320),(s*.066,.298,.262),.0040,.0036,.8),.010)
     return g.mesh()
-if __name__=='__main__':
-    for n,m in dict(body=body(),jaw=jaw(),ear=ear(1)).items(): print(n,len(m[0]),len(m[1]),m[0].min(0),m[0].max(0))
+# --- color, ojos, unas y huesos
+def srgb(r,g,b): return np.array([((c/255+.055)/1.055)**2.4 if c>10 else c/255/12.92 for c in(r,g,b)])
+CHOC,CHOC2,TAN,TAN2,NOSE,PAD,LID=[srgb(*c) for c in((50,29,23),(33,20,16),(140,88,50),(100,57,34),(74,43,36),(44,30,28),(34,20,17))]
+ss=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
+def coat(P,N,part):
+    x,f,z=np.abs(P[:,0]),P[:,1],P[:,2]
+    n=np.array([noise.noise(Vector(p)*45) for p in P]);n2=np.array([noise.noise(Vector(p)*140) for p in P])
+    j=n*.006+n2*.003
+    m=np.zeros(len(P));fur=np.ones(len(P))
+    def spot(c,r,e=.35):
+        d=np.sqrt(sum(((q-a)/b)**2 for q,a,b in zip((x,f,z),c,r)))
+        return 1-ss(1-e,1+e,d+j*25)
+    if part=='body':
+        m=np.maximum(m,spot((.0215,.328,.3375),(.0065,.0080,.0065))*.9)
+        line=.2885+(.36-f)*.10
+        muz=ss(.292,.325,f+j)*(1-ss(line-.010,line+.006,z+j*1.2))*(1-ss(.394,.402,f))
+        m=np.maximum(m,muz*.95)
+        m=np.maximum(m,spot((.034,.288,.283),(.018,.030,.016))*.8)
+        m=np.maximum(m,spot((0,.262,.262),(.03,.04,.022))*.7)
+        m=np.maximum(m,spot((.027,.196,.158),(.017,.030,.021))*.95)
+        # vientre e ingle claros, como en la foto dormido
+        baja=(N[:,2]<.15)
+        m=np.maximum(m,spot((.030,-.105,.108),(.034,.046,.026),.45)*baja*.95)
+        m=np.maximum(m,spot((.050,.055,.110),(.026,.030,.024),.5)*.55)
+        m=np.maximum(m,(1-ss(.098,.118,z+j))*baja*(f<.08)*(f>-.10)*.42)
+        front=(f>.05);hind=(f<-.10)
+        m=np.maximum(m,front*(1-ss(.056,.080,z+j*1.6)))
+        m=np.maximum(m,front*(x<.047)*(1-ss(.075,.10,z+j))*(z<.1)*.9)
+        m=np.maximum(m,hind*(1-ss(.050,.072,z+j*1.6))*(f>-.26))
+        m=np.maximum(m,hind*(N[:,0]*np.sign(P[:,0])<-.1)*(1-ss(.085,.12,z+j))*(f>-.24)*.85)
+        m=np.maximum(m,ss(-.243,-.262,f+j*.7)*(1-ss(.160,.183,z+j))*ss(.095,.12,z)*ss(.004,.012,x)*.95)
+        m=np.maximum(m,(f<-.27)*(f>-.36)*(N[:,2]<-.3)*.8)
+        # dedos mas oscuros entre si
+        toe=((z<.022)&((f>.13)|((f<-.15)&(f>-.195))))
+        m=m*(1-toe*.25*(n>.0))
+        nose=(1-ss(.0125,.0145,np.sqrt(x**2+((f-.404))**2+((z-.2885)*1.1)**2)))
+        fur=fur*(1-nose);pad=(z<.0045)&(N[:,2]<-.5);fur=fur*(1-pad)
+    if part=='jaw':
+        m=np.full(len(P),.75)*ss(.27,.30,f)*(N[:,2]<.45);fur=(N[:,2]<.35)*.7
+    if part=='ear':
+        inner=N[:,0]*np.sign(P[:,0])<-.35
+        m=inner*.35;fur=np.where(inner,.5,.9)
+    dark=np.clip(.5+n*.9+n2*.3,0,1)[:,None]
+    back=ss(.15,.23,z)[:,None]*.35 if part=='body' else 0
+    c=CHOC*(1-dark*.45)+CHOC2*dark*.45; c=c*(1-back)+CHOC2*back
+    t=TAN*(1-dark*.55)+TAN2*dark*.55
+    m=m[:,None];c=c*(1-m)+t*m
+    if part=='body':
+        c=c*(1-nose[:,None])+NOSE*nose[:,None];c=np.where(pad[:,None],PAD,c)
+    if part=='jaw':
+        top=ss(.45,.8,N[:,2])[:,None];c=c*(1-top)+srgb(70,28,30)*top
+    return np.c_[c,np.clip(fur,0,1)]
+def unas():
+  for s,n in((1,'L'),(-1,'R')):
+    for i,oo in enumerate((-.0155,-.0055,.0055,.0155)):
+        yield((s*.056+oo*1.14,.1555-(.005 if i in(0,3) else 0),.0105),(oo*2,1,-.35),.0115,.0030,'fpaw'+n)
+    for i,oo in enumerate((-.0140,-.0048,.0048,.0140)):
+        yield((s*.055+oo*1.14,-.1675-(.005 if i in(0,3) else 0),.0098),(oo*2,1,-.35),.0100,.0027,'hpaw'+n)
+def huesos(EC,ED):
+    BONES=[('root',None,(0,-.05,0),(0,.02,0),0),('hips','root',(0,-.19,.170),(0,-.25,.172),1),('spine1','root',(0,-.19,.170),(0,-.09,.172),1),
+('spine2','spine1',(0,-.09,.172),(0,.02,.170),1),('chest','spine2',(0,.02,.170),(0,.14,.180),1),('neck1','chest',(0,.14,.190),(0,.205,.250),1),
+('neck2','neck1',(0,.205,.250),(0,.262,.300),1),('head','neck2',(0,.262,.300),(0,.40,.285),1),('jaw','head',(0,.290,.284),(0,.385,.266),0),('tongue','jaw',(0,.30,.286),(0,.385,.268),0)]
+    for i in range(5): BONES.append((f'tail{i+1}','hips' if i==0 else f'tail{i}',TAIL[i],TAIL[i+1],1))
+    for s,n in((1,'L'),(-1,'R')):
+        BONES+=[('ear1'+n,'head',(s*.040,.268,.334),(s*.0610,.270,.294),0),('ear2'+n,'ear1'+n,(s*.0610,.270,.294),(s*.0655,.276,.206),0),
+        ('eye'+n,'head',tuple(EC(s)),tuple(EC(s)+ED(s)*.02),0),('lidU'+n,'head',tuple(EC(s)),tuple(EC(s)+ED(s)*.02),0),('lidD'+n,'head',tuple(EC(s)),tuple(EC(s)+ED(s)*.02),0),
+        ('farm'+n,'chest',(s*.052,.118,.150),(s*.060,.092,.096),1),('fleg'+n,'farm'+n,(s*.060,.092,.096),(s*.054,.108,.034),1),('fpaw'+n,'fleg'+n,(s*.054,.108,.034),(s*.056,.150,.010),1),
+        ('thigh'+n,'hips',(s*.048,-.190,.150),(s*.060,-.150,.094),1),('shin'+n,'thigh'+n,(s*.060,-.150,.094),(s*.054,-.222,.056),1),('hock'+n,'shin'+n,(s*.054,-.222,.056),(s*.054,-.206,.020),1),('hpaw'+n,'hock'+n,(s*.054,-.206,.020),(s*.055,-.172,.009),1)]
+    return BONES
+ER=.0112;EC=(.0277,.3192,.3176);ED=(.56,.82,.08);CAB=(.292,.24);OZ=((.315,.265),(.325,.343));RATIO=.20;ESC=1
+def pesos_oreja(c):return float(ss(*OZ[0],c.z)),float(ss(*OZ[1],c.z))

@@ -2,7 +2,12 @@
 
 Juego 3D para el navegador. Eres Milo, un perro salchicha chocolate que aprende trucos con el cuerpo y le devuelve la alegría a su casa.
 
-Esta es la primera versión jugable: una zona (la casa), tres trucos, cinco galletas escondidas y una partida de unos 5 a 10 minutos.
+Dos capítulos jugables, siete trucos y diez galletas escondidas:
+
+1. **La casa.** Despierta la atención de la abuela, aprende a sentarte y encuentra tu correa por el olor.
+2. **El jardín.** Despierta a tu hermano, un pitbull marrón clarito, juega con él, pasa bajo el seto, desentierra su cuerda y devuelvan juntos el agua a la fuente.
+
+El avance se guarda al llegar al jardín.
 
 ## Publicarlo en GitHub Pages
 
@@ -44,19 +49,29 @@ Luego abre `http://localhost:8000`.
 | Dar la pata | F | Pata | X |
 | Ladrar | Espacio | Ladrar | A |
 
-Sentarse es agacharse con el hocico arriba. Las teclas se cambian en la pausa (Esc).
+Los trucos salen de combinar posturas:
+
+- **Sentarse:** agacharse + hocico arriba.
+- **Invitar a jugar:** agacharse + pata.
+- **Excavar:** oler + pata.
+- **Reptar:** agacharse y avanzar.
+
+ Las teclas se cambian en la pausa (Esc).
 
 ## Carpetas
 
 - `index.html`: página, menús e indicadores.
 - `src/`: el juego.
-  - `milo.js` mueve el esqueleto: patas, lomo, orejas, cola y gestos.
+  - `milo.js` mueve el esqueleto de los dos perros: patas, lomo, orejas, cola y gestos.
+  - `hermano.js` decide qué hace el hermano.
   - `pelaje.js` dibuja el pelo.
   - `mundo.js` tiene la casa, los choques y los objetos.
-  - `historia.js` tiene la historia, los trucos y la abuela.
+  - `jardin.js` tiene el pasto, las hojas, las flores, el agua y el cielo.
+  - `historia.js` tiene el capítulo 1; `capitulo2.js`, el 2.
+  - `post.js` da el acabado de imagen: resplandor, viñeta y color.
   - `control.js` y `sonido.js` se ocupan de los controles y del audio.
 - `assets/`: modelos y luz ya calculada.
-- `blender/`: `milo.blend`, `casa.blend` y los programas que los generan.
+- `blender/`: `milo.blend`, `hermano.blend`, `casa.blend`, `jardin.blend` y los programas que los generan.
 - `lib/`: Three.js 0.187.0 (licencia MIT).
 - `pruebas/`: partidas automáticas con Playwright.
 
@@ -72,8 +87,10 @@ Para regenerar todo desde el código (sobrescribe los `.blend`):
 pip install bpy==5.2.6 numpy scipy scikit-image pillow opencv-python
 cd blender
 python3 texturas.py
-python3 build_milo.py
-python3 build_casa.py 2048 56   # calcula la luz: unos 6 minutos con 2 núcleos
+python3 perro.py milo
+python3 perro.py hermano
+python3 build_casa.py 2048 56     # calcula la luz: varios minutos
+python3 build_jardin.py 2048 56   # calcula la luz: varios minutos
 python3 luces.py
 ```
 

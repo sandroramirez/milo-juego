@@ -71,3 +71,22 @@ def run():
         if k==2:d.rectangle([0,250,384,480],fill=(56,110,126));[d.arc([x,y,x+90,y+40],200,340,fill=(200,224,220),width=5) for x in range(-20,384,80) for y in(280,340,400)];d.polygon([(120,250),(260,250),(230,290),(150,290)],fill=(150,60,44));d.polygon([(190,100),(190,240),(270,240)],fill=(244,236,216))
         im.filter(ImageFilter.GaussianBlur(1.2)).save(f'{T}/{n_}.jpg',quality=88)
 if __name__=='__main__':run()
+def jardin():
+    import cv2
+    # suelo del jardín: pasto recortado, tierra y manchas (mosaico de 2.5 m)
+    n=1024;f=fbm(n,n,9,(2,2),seed=21);g=fbm(n,n,9,(60,60),seed=22);t=np.clip(f*1.6-.35,0,1);b=mix((92,118,52),(126,146,70),g);b=b*(.80+.35*t)[...,None];save('pasto',b,86)
+    save('tierra',mix((92,62,42),(138,100,70),fbm(n,n,9,(8,8),seed=31))*(.85+.3*fbm(n,n,9,(70,70),seed=32))[...,None],86)
+    s=fbm(n,n,9,(3,3),seed=41);s2=fbm(n,n,9,(80,80),seed=42);save('piedra',mix((150,142,128),(196,188,170),s)*(.82+.32*s2)[...,None],86)
+    save('corteza',mix((74,54,40),(128,100,76),fbm(n,n,9,(3,26),seed=51))*(.7+.5*fbm(n,n,9,(8,70),seed=52))[...,None],86)
+    # ladrillo encalado de la fachada
+    im=np.zeros((n,n,3));H=n//12;W=n//4
+    y,x=np.mgrid[0:n,0:n];r=y//H;xx=(x+(r%2)*W//2)%n;d=np.minimum(np.minimum(xx%W,W-xx%W),np.minimum(y%H,H-y%H));mo=np.clip((7-d)/5,0,1);id_=(r*7+xx//W*13)%11/11.
+    im=mix((236,214,176),(222,194,150),id_*.6+fbm(n,n,8,seed=61)*.5);im*=(.92+.14*fbm(n,n,9,(50,50),seed=62))[...,None];im=im*(1-.16*mo[...,None]);save('fachada',im,86)
+    save('teja',mix((168,82,54),(196,108,70),fbm(n,n,8,(4,4),seed=71)),84)
+    w=mix((124,96,70),(166,136,104),np.clip(np.sin((np.mgrid[0:512,0:1024][0]/512*14+fbm(512,1024,7,(6,1),81)*10)*np.pi)*.25+.3+fbm(512,1024,8,(40,1.5),82)*.6,0,1));save('madera_vieja',w)
+    save('azul',np.array((74,122,140))*(.86+.28*fbm(512,512,8,(20,2),seed=91))[...,None])
+    # hoja con nervadura y transparencia
+    h=np.zeros((256,256,4),np.uint8);yy,xx=np.mgrid[0:256,0:256]/255.;v=(yy-.02)/.96;an=.40*np.sin(np.pi*np.clip(v,0,1)**.8)**.9;dx=np.abs(xx-.5);a=np.clip((an-dx)*256/2,0,1)
+    ve=np.clip(1-dx*60,0,1)*.5+np.clip(1-np.abs(((yy*7+dx*7)%1)-.5)*9,0,1)*.18;c=np.array((104,148,60))*(1+.25*ve)[...,None]*(.86+.2*fbm(256,256,6,seed=95))[...,None]
+    h[...,:3]=np.clip(c,0,255);h[...,3]=(a*255).astype('uint8');Image.fromarray(h).save(f'{T}/hoja_suelta.png')
+if __name__=='__main__':jardin()

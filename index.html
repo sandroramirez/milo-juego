@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Milo</title>
-<meta name="claude:search" content="Milo, un juego 3D para el navegador en el que eres un perro salchicha chocolate. Recorres una casa con losetas grises y muebles de madera, aprendes trucos con el cuerpo, sigues olores y alegras a la abuela para salir a pasear. Primera versión jugable, con controles de teclado, táctiles y mando.">
+<meta name="claude:search" content="Milo, un juego 3D para el navegador en el que eres un perro salchicha chocolate. Recorres una casa con losetas grises y muebles de madera, aprendes trucos con el cuerpo, sigues olores y alegras a la abuela para salir a pasear. Tiene dos capítulos, la casa y el jardín, con controles de teclado, táctiles y mando.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="description" content="Eres Milo, un perro salchicha que aprende trucos y le devuelve la alegría a su casa.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@600;800&display=swap">
@@ -20,6 +20,9 @@ h1{font:800 clamp(92px,17vw,210px)/.82 Grandstander,system-ui,sans-serif;margin:
 #portada p{margin:0;max-width:22em;font-size:19px;text-wrap:balance}
 .gran{background:var(--rojo);color:var(--crema);font:800 21px/1 Grandstander,system-ui,sans-serif;padding:19px 34px 16px;border-radius:16px;margin-top:8px;transition:transform .15s,background .15s}.gran:hover{background:#c94839;transform:translateY(-2px)}.gran:active{transform:translateY(1px)}
 #carga{margin-top:8px;width:min(300px,80vw)}#carga div{height:8px;border-radius:9px;background:rgba(251,240,218,.24);overflow:hidden;margin-top:8px}#barra{display:block;height:100%;background:var(--mostaza);transform:scaleX(0);transform-origin:0 0}
+.clara{background:rgba(251,240,218,.16);border-radius:16px;padding:0 24px;min-height:52px;font-weight:800;font-size:17px}.clara:hover{background:rgba(251,240,218,.28)}
+#capitulo{position:fixed;inset:0;display:grid;place-content:center;text-align:center;font:800 clamp(54px,11vw,130px)/.95 Grandstander,system-ui,sans-serif;color:var(--crema);text-shadow:0 4px 30px rgba(24,14,14,.55);opacity:0;pointer-events:none;transition:opacity .9s}#capitulo.on{opacity:1}#capitulo span{font:800 20px/1.6 Nunito,system-ui,sans-serif}
+figure{margin:0;background:#fffdf8;padding:12px 12px 0;border-radius:4px;box-shadow:0 8px 26px rgba(44,24,16,.28);rotate:-1.6deg}figure img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover}figcaption{font:600 21px/2.2 Grandstander,system-ui,sans-serif;text-align:center}
 .hud{opacity:0;pointer-events:none;transition:opacity .5s}.jugando .hud{opacity:1}
 #arriba{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:flex-start;gap:10px}
 #guia{display:grid;gap:8px;justify-items:start}#objetivo{background:var(--tinta);padding:10px 16px;border-radius:14px;font-weight:800;max-width:min(60vw,440px)}#objetivo:empty{visibility:hidden}#objetivo.nuevo{animation:entra .5s}
@@ -41,19 +44,21 @@ h1{font:800 clamp(92px,17vw,210px)/.82 Grandstander,system-ui,sans-serif;margin:
 .fila{display:flex;flex-wrap:wrap;gap:10px}.fila .gran{margin:0;font-size:18px}.suave{background:rgba(44,24,16,.1);border-radius:16px;padding:0 20px;min-height:52px;font-weight:800}
 #voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @keyframes entra{from{opacity:0;transform:translateX(-14px)}}@keyframes salta{40%{transform:scale(1.18)}}@keyframes onda{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(9)}}@keyframes carta{0%{opacity:0;transform:scale(.7) rotate(-3deg)}9%{opacity:1;transform:scale(1.06) rotate(1deg)}14%{transform:none}86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
-@media(pointer:coarse){#posturas{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;display:grid;grid-template-columns:repeat(3,70px);gap:8px;direction:rtl}#posturas button{flex-direction:column;gap:4px;min-width:0;width:70px;height:66px;padding:6px 2px;font-size:12.5px;justify-content:center;direction:ltr}#posturas kbd,.pc{display:none!important}#posturas svg{display:block}#centro{bottom:calc(186px + env(safe-area-inset-bottom))}#dialogo{font-size:17px}}
+@media(pointer:coarse){#posturas{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;display:grid;grid-template-columns:repeat(3,70px);gap:8px;direction:rtl}#posturas button{flex-direction:column;gap:4px;min-width:0;width:70px;height:66px;padding:6px 1px;font-size:11.5px;justify-content:center;direction:ltr}#posturas kbd,.pc{display:none!important}#posturas svg{display:block}#centro{bottom:calc(186px + env(safe-area-inset-bottom))}#dialogo{font-size:17px}}
 @media(pointer:coarse) and (orientation:landscape){#posturas{grid-template-columns:repeat(3,64px)}#posturas button{width:64px;height:58px}#centro{bottom:max(14px,env(safe-area-inset-bottom));width:44vw}}
 @media(orientation:portrait){.carta #guia{opacity:0}#truco{left:50%;translate:-50% 0;top:calc(66px + env(safe-area-inset-top))}#portada{justify-content:flex-end;background:linear-gradient(0deg,rgba(24,14,14,.82),rgba(24,14,14,.34) 40%,transparent 60%)}h1{font-size:clamp(92px,30vw,170px)}}
+@media(min-width:760px) and (max-height:760px){#final>div{width:min(860px,100%);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:30px;align-content:center}#final figure{grid-row:1/span 4}#final h2{align-self:end}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}#truco.on{animation:fijo 3.4s both!important}@keyframes fijo{0%,90%{opacity:1}100%{opacity:0}}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
 <body>
 <canvas id="juego" tabindex="0" aria-label="Milo en la casa"></canvas>
-<div class="hud" id="arriba"><div id="guia"><div id="objetivo"></div><div id="pista"></div><div id="senales" role="img" aria-label="Tres señales de acierto"></div></div><div id="galletas" aria-label="Galletas encontradas"><svg viewBox="0 0 26 14"><path d="M7 4.6C5.4 0 .4 1 1.6 5 .2 5.8.2 8.200 1.600 9 .4 13 5.400 14 7 9.400h12c1.600 4.600 6.600 3.600 5.400-.4 1.400-.8 1.400-3.200 0-4C25.600 1 20.600 0 19 4.600z"/></svg><span><span id="n-galletas">0</span> de 5</span></div><button id="menu" aria-label="Pausa y ajustes"><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14"/></svg></button></div>
-<div class="hud" id="centro"><div id="dialogo"><b>Abuela</b><span id="d-texto"></span></div></div>
+<div class="hud" id="arriba"><div id="guia"><div id="objetivo"></div><div id="pista"></div><div id="senales" role="img" aria-label="Tres señales de acierto"></div></div><div id="galletas" aria-label="Galletas encontradas"><svg viewBox="0 0 26 14"><path d="M7 4.6C5.4 0 .4 1 1.6 5 .2 5.8.2 8.200 1.600 9 .4 13 5.400 14 7 9.400h12c1.600 4.600 6.600 3.600 5.400-.4 1.400-.8 1.400-3.200 0-4C25.600 1 20.600 0 19 4.600z"/></svg><span><span id="n-galletas">0</span> de <span id="n-total">5</span></span></div><button id="menu" aria-label="Pausa y ajustes"><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14"/></svg></button></div>
+<div class="hud" id="centro"><div id="dialogo"><b id="d-quien">Abuela</b><span id="d-texto"></span></div></div>
 <div class="hud" id="truco"><div id="t-nombre"></div><div><span id="t-nivel"></span> <i></i><i></i><i></i></div></div>
 <div id="onda"></div>
+<div id="capitulo" aria-hidden="true"><span>Capítulo 2</span>El jardín</div>
 <div class="hud" id="posturas">
 <button data-p="agachar"><svg viewBox="0 0 26 26"><path d="M13 3v14M7 11l6 6 6-6M4 23h18"/></svg>Agacharse<kbd></kbd></button>
 <button data-p="arriba"><svg viewBox="0 0 26 26"><path d="M5 21 20 6M10 5h11v11"/></svg>Arriba<kbd></kbd></button>
@@ -63,13 +68,13 @@ h1{font:800 clamp(92px,17vw,210px)/.82 Grandstander,system-ui,sans-serif;margin:
 </div>
 <div id="palanca"><i></i></div>
 <div id="portada"><h1>Milo</h1><p>Tu casa anda un poco apagada. Tienes cuatro patas cortas, una gran nariz y toda la tarde.</p>
-<div id="carga"><span>Cargando la casa…</span><div><i id="barra"></i></div></div><button id="jugar" class="gran" hidden>Jugar</button></div>
+<div id="carga"><span>Cargando la casa…</span><div><i id="barra"></i></div></div><button id="jugar" class="gran" hidden>Jugar</button><button id="retomar" class="clara" hidden>Continuar en el jardín</button></div>
 <div id="ajustes" class="panel" role="dialog" aria-label="Pausa" hidden><div><h2>Pausa</h2>
 <label for="vol">Volumen<input id="vol" type="range" min="0" max="100" value="80"></label><label for="sens">Velocidad de cámara<input id="sens" type="range" min="30" max="200" value="100"></label><label for="alternar">Mantener posturas con un toque<input id="alternar" type="checkbox"></label>
 <div class="pc" id="teclas"></div><p class="pc">Arrastra con el ratón para mover la cámara. También puedes usar un mando.</p><div class="fila"><button id="seguir" class="gran">Seguir jugando</button><button id="reiniciar" class="suave">Empezar de nuevo</button></div></div></div>
-<div id="final" class="panel" role="dialog" aria-label="Fin de la primera versión" hidden><div><h2>¡A pasear!</h2><p>La casa volvió a sonreír gracias a ti. Aprendiste <b id="f-trucos">0</b> trucos y encontraste <b id="f-galletas">0</b> de 5 galletas.</p><p>Aquí termina la primera versión. El jardín es la próxima zona.</p><div class="fila"><button id="otra" class="gran">Seguir en casa</button></div></div></div>
+<div id="final" class="panel" role="dialog" aria-label="Fin del capítulo 2" hidden><div><figure><img id="foto" alt="Foto de Milo y su hermano junto a la fuente"><figcaption>Milo y su hermano</figcaption></figure><h2>¡Qué par!</h2><p>El jardín volvió a florecer. Aprendiste <b id="f-trucos">0</b> trucos y encontraste <b id="f-galletas">0</b> de <b id="f-total">10</b> galletas.</p><p>Aquí termina el capítulo 2. El parque es la próxima zona.</p><div class="fila"><button id="otra" class="gran">Seguir en el jardín</button></div></div></div>
 <div id="voz" aria-live="polite"></div>
-<script type="application/json" id="pesos">{"milo.glb": 1598632, "casa.glb": 4217892, "luz_apagada.jpg": 413569, "luz_feliz.jpg": 600702, "afuera.jpg": 36786, "puerta.jpg": 70829}</script>
+<script type="application/json" id="pesos">{"milo.glb": 1629092, "casa.glb": 4217892, "luz_apagada.jpg": 413569, "luz_feliz.jpg": 600702, "afuera.jpg": 36786, "puerta.jpg": 70829, "hermano.glb": 1043804, "jardin.glb": 2407808, "jardin.json": 21205, "luz_suelo.jpg": 230373, "luz_jardin.jpg": 944982, "hoja_suelta.png": 35634}</script>
 <script>{const h='<svg viewBox="0 0 34 34"><ellipse cx="17" cy="23" rx="8.500" ry="7"/><ellipse cx="6.500" cy="15" rx="3.400" ry="4.600"/><ellipse cx="13" cy="8.500" rx="3.400" ry="4.800"/><ellipse cx="21" cy="8.500" rx="3.400" ry="4.800"/><ellipse cx="27.500" cy="15" rx="3.400" ry="4.600"/></svg>';document.getElementById('senales').innerHTML=h+h+h}</script>
 <script type="module" src="src/main.js"></script>
 </body>
