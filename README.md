@@ -2,11 +2,12 @@
 
 Juego 3D para el navegador. Eres Milo, un perro salchicha chocolate que aprende trucos con el cuerpo y le devuelve la alegría a su casa.
 
-Tres capítulos jugables y veinte galletas escondidas:
+Cuatro capítulos jugables y veinte galletas escondidas:
 
 1. **La casa.** Despierta la atención de la abuela, aprende a sentarte y encuentra tu correa por el olor.
 2. **El jardín.** Despierta a tu hermano, un pitbull marrón clarito, juega con él, pasa bajo el seto, desentierra su cuerda y devuelvan juntos el agua a la fuente.
 3. **El parque.** Lucía y Mateo se pelearon porque el viento rompió su cometa. Cambia entre Milo y su hermano, reúne los tres pedazos en el orden que quieras, haz que los niños se reconcilien y vuelve a volarla.
+4. **La fiesta secreta.** La familia le esconde a Milo su cumpleaños. Huele de cerca, mezcla olores y recuerda travesuras para descubrirlo. Se entra a la fiesta fingiendo sorpresa o saliendo disparado, y queda un secreto para la noche.
 
 El avance y las galletas se guardan desde el jardín. Al terminar un capítulo se pasa caminando al siguiente: la puerta de la casa y el portón azul del jardín. La portada permite continuar o elegir capítulo; cada uno se abre al terminar el anterior. En la pausa hay una pista por galleta. Las diez de la casa y el jardín dan un pañuelo a cada perro; las diez del parque, gafas de piloto.
 
@@ -73,6 +74,7 @@ Las teclas se cambian en la pausa (Esc).
   - `mundo.js` tiene la casa, los choques y los objetos.
   - `jardin.js` tiene el pasto, las hojas, las flores, el agua y el cielo.
   - `historia.js` tiene el capítulo 1; `capitulo2.js`, el 2.
+  - `fase2.js` tiene el capítulo 4 y `cosas.js`, los objetos de la fiesta.
   - `post.js` da el acabado de imagen: desenfoque de fondo, resplandor, viñeta y color.
   - `control.js` y `sonido.js` se ocupan de los controles y del audio.
 - `assets/`: modelos y luz ya calculada.
