@@ -8,7 +8,7 @@ Tres capítulos jugables y veinte galletas escondidas:
 2. **El jardín.** Despierta a tu hermano, un pitbull marrón clarito, juega con él, pasa bajo el seto, desentierra su cuerda y devuelvan juntos el agua a la fuente.
 3. **El parque.** Lucía y Mateo se pelearon porque el viento rompió su cometa. Cambia entre Milo y su hermano, reúne los tres pedazos en el orden que quieras, haz que los niños se reconcilien y vuelve a volarla.
 
-El avance y las galletas se guardan desde el jardín. Al terminar un capítulo se pasa caminando al siguiente: la puerta de la casa y el portón azul del jardín. La portada permite continuar o elegir cualquier capítulo. En la pausa hay una pista por galleta. Las diez de la casa y el jardín dan un pañuelo a cada perro; las diez del parque, gafas de piloto.
+El avance y las galletas se guardan desde el jardín. Al terminar un capítulo se pasa caminando al siguiente: la puerta de la casa y el portón azul del jardín. La portada permite continuar o elegir capítulo; cada uno se abre al terminar el anterior. En la pausa hay una pista por galleta. Las diez de la casa y el jardín dan un pañuelo a cada perro; las diez del parque, gafas de piloto.
 
 ## Publicarlo en GitHub Pages
 
