@@ -7,7 +7,7 @@ Dos capítulos jugables, siete trucos y diez galletas escondidas:
 1. **La casa.** Despierta la atención de la abuela, aprende a sentarte y encuentra tu correa por el olor.
 2. **El jardín.** Despierta a tu hermano, un pitbull marrón clarito, juega con él, pasa bajo el seto, desentierra su cuerda y devuelvan juntos el agua a la fuente.
 
-El avance se guarda al llegar al jardín.
+El avance y las galletas se guardan al llegar al jardín. En la pausa hay una pista por galleta. Encontrar las diez da un pañuelo a cada perro.
 
 ## Publicarlo en GitHub Pages
 
@@ -48,6 +48,7 @@ Luego abre `http://localhost:8000`.
 | Oler | E | Oler | RB |
 | Dar la pata | F | Pata | X |
 | Ladrar | Espacio | Ladrar | A |
+| Cambiar la vista | V o rueda | Lupa o pellizco | |
 
 Los trucos salen de combinar posturas:
 
