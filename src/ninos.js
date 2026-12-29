@@ -11,10 +11,11 @@ const POSES = {
   sujeta: { y: 0, ml: 0, mr: 0, pl: 0, pr: 0, bl: 1.25, br: 1.45, ol: .02, or: .02, al: .85, ar: .85, t: -.06, c: -.42 },
   mano: { y: -.155, ml: 1.45, mr: 1.45, pl: -1.35, pr: -1.35, bl: .35, br: .80, ol: .1, or: .0, al: .5, ar: .05, t: .32, c: .30 }
 };
+import { articula, detallaTodo } from './humanos.js';
 export class Nino {
   constructor(raiz, nombre, sombra) {
     this.g = raiz; this.n = nombre; this.h = {}; this.caras = {}; raiz.traverse(o => { const q = o.name.replace(nombre + '_', ''); if (!o.isMesh) this.h[q] = o; else { o.castShadow = o.receiveShadow = true; const m = q.match(/^(ojo|ceja|boca)_([a-z]+)/); if (m) (this.caras[m[0]] ||= []).push(o); } });
-    this.h.cabeza.scale.setScalar(1.13); this.rep = this.h.cadera.position.y; this.pose = { ...POSES.sentado }; this.meta = 'triste'; this.pos = raiz.position; this.rumbo = 0; this.ruta = []; this.vel = 0; this.fase = 0; this.t = Math.random() * 9; this.pis = 0; this.cara('triste'); this.parp = 2;
+    articula(this.h); detallaTodo(raiz); this.h.cabeza.scale.setScalar(1.13); this.rep = this.h.cadera.position.y; this.pose = { ...POSES.sentado }; this.meta = 'triste'; this.pos = raiz.position; this.rumbo = 0; this.ruta = []; this.vel = 0; this.fase = 0; this.t = Math.random() * 9; this.pis = 0; this.cara('triste'); this.parp = 2;
     const s = this.som = new THREE.Mesh(new THREE.PlaneGeometry(.62, .62), new THREE.MeshBasicMaterial({ map: sombra, transparent: true, depthWrite: false, opacity: .55 })); s.rotation.x = -Math.PI / 2; s.position.y = .018; raiz.add(s);
   }
   cara(q) { this.animo = q; const v = q === 'feliz' ? ['ojo_feliz', 'ceja_feliz', 'boca_feliz'] : q === 'triste' ? ['ojo_abierto', 'ceja_triste', 'boca_triste'] : ['ojo_abierto', 'ceja_feliz', 'boca_feliz']; for (const k in this.caras) for (const o of this.caras[k]) o.visible = v.includes(k); }

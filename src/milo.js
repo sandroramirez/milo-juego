@@ -10,7 +10,7 @@ const t1 = V(), t2 = V(), t3 = V(), t4 = V(), q1 = Q(), q2 = Q(), q3 = Q();
 
 export class Milo {
   constructor(gltf, forma = {}) {
-    this.c = { k: 1, sentar: .098, agachar: .066, cab: .335, atras: .055, pieS: .105, corvS: 1.18, anchoS: .022, ojosY: .30, boca: [0, -.026, .118], nariz: [0, -.034, .14], oreja: 1, cuelloC: [.62, .30, -.72], olerN: [.82, .30, .66], cola: 1, reposo: 0, panzaY: .070, ...forma };
+    this.c = { k: 1, sentar: .098, agachar: .066, cab: .335, atras: .055, pieS: .105, corvS: 1.18, anchoS: .022, ojosY: .30, boca: [0, -.026, .128], nariz: [0, -.036, .150], oreja: 1, cuelloC: [.62, .30, -.72], olerN: [.82, .30, .66], cola: 1, reposo: 0, panzaY: .070, ...forma };
     this.grupo = new THREE.Group();
     this.modelo = gltf.scene; this.grupo.add(this.modelo);
     this.modelo.updateMatrixWorld(true);

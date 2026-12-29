@@ -69,11 +69,11 @@ Las teclas se cambian en la pausa (Esc).
 - `src/`: el juego.
   - `milo.js` mueve el esqueleto de los dos perros: patas, lomo, orejas, cola y gestos.
   - `hermano.js` decide qué hace el hermano.
-  - `pelaje.js` dibuja el pelo.
+  - `pelaje.js` da el brillo y el contorno del pelo; `humanos.js`, la piel, la tela y el pelo de las personas.
   - `mundo.js` tiene la casa, los choques y los objetos.
   - `jardin.js` tiene el pasto, las hojas, las flores, el agua y el cielo.
   - `historia.js` tiene el capítulo 1; `capitulo2.js`, el 2.
-  - `post.js` da el acabado de imagen: resplandor, viñeta y color.
+  - `post.js` da el acabado de imagen: desenfoque de fondo, resplandor, viñeta y color.
   - `control.js` y `sonido.js` se ocupan de los controles y del audio.
 - `assets/`: modelos y luz ya calculada.
 - `blender/`: `milo.blend`, `hermano.blend`, `casa.blend`, `jardin.blend` y los programas que los generan.
@@ -93,7 +93,7 @@ pip install bpy==5.2.6 numpy scipy scikit-image pillow opencv-python
 cd blender
 python3 texturas.py
 python3 perro.py milo
-python3 perro.py hermano
+python3 perro.py hermano   # escultura, texturas de 2048 y esqueleto: unos 6 minutos cada perro
 python3 build_casa.py 2048 56     # calcula la luz: varios minutos
 python3 build_jardin.py 2048 56   # calcula la luz: varios minutos
 python3 luces.py

@@ -5,6 +5,7 @@ import { Hermano } from './hermano.js';
 import { Nino, Pato } from './ninos.js';
 import { Cinta, Cometa, vela, carrete } from './cometa.js';
 import { U } from './mundo.js';
+import { detalla } from './humanos.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, hip = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const ROSA = [1, .45, .55], ORO = [1, .72, .25], AZUL = [.35, .70, 1];
 export class Capitulo3 {
@@ -14,7 +15,7 @@ export class Capitulo3 {
     // abuela en su banca
     const ab = this.ab = his.ab.raiz.clone(true); ab.traverse(o => { if (/^(ojo_abierto|boca_seria|a_telefono)/.test(o.name)) o.visible = false; if (/^(ojo_feliz|boca_feliz)/.test(o.name)) o.visible = true; }); this.abC = ab.getObjectByName('a_cabeza'); const b = d.bancas[2]; ab.position.set(b[0] + .06, his.ab.raiz.position.y, b[1]); ab.rotation.set(0, b[2], 0); e.add(ab);
     // patos
-    const [ex, ez] = d.estanque; this.mama = new Pato(g('pata'), 'pata', 1.5); this.mama.nada = true; this.mama.pos.set(ex - 1.75, 0, ez); e.add(this.mama.g); const pat = g('patito'); this.pat = [[6.6, 54.6], [10.4, 55.2], [2.9, 62.2], [9.4, 63.6], [3.6, 54.0]].map(([x, z], i) => { const p = new Pato(i ? pat.clone(true) : pat, 'patito'); p.pos.set(x, 0, z); p.casa = V(x, 0, z); e.add(p.g); return p; }); this.orilla = V(ex - 3.05, 0, ez);
+    const [ex, ez] = d.estanque; this.mama = new Pato(g('pata'), 'pata', 1.5); this.mama.nada = true; this.mama.pos.set(ex - 1.75, 0, ez); e.add(this.mama.g); const pat = g('patito'); for (const q of [pat, this.mama.g]) q.traverse(o => { if (o.isMesh && o.material.roughness > .8) detalla(o.material, 'pluma'); }); this.pat = [[6.6, 54.6], [10.4, 55.2], [2.9, 62.2], [9.4, 63.6], [3.6, 54.0]].map(([x, z], i) => { const p = new Pato(i ? pat.clone(true) : pat, 'patito'); p.pos.set(x, 0, z); p.casa = V(x, 0, z); e.add(p.g); return p; }); this.orilla = V(ex - 3.05, 0, ez);
     // pedazos de la cometa
     const [rx, ry, rz] = d.rama; this.rama = V(rx + .10, 1.42, rz - .06); this.cinta = new Cinta(e, 9, .056); this.cinta.pon(this.rama); this.vela = vela(); const [tx, tz, th] = d.torre; this.torre = V(tx, th, tz); this.vela.position.set(tx - .34, th + .47, tz + .34); this.vela.rotation.set(-.25, 2.2, .35); e.add(this.vela); this.car = carrete(); this.car.position.set(ex - 1.35, .02, ez + .35); e.add(this.car); this.co = new Cometa(e); void ry; void rz;
     this.sil = V(d.colina[0], 0, d.colina[1]); this.b_ = V(); this.v_ = V(); this.wA = V(); this.alto = 0;

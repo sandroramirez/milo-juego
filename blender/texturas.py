@@ -95,8 +95,9 @@ def parque():
     n=1024;y,x=np.mgrid[0:n,0:n]
     save('arena',mix((206,176,128),(232,208,164),fbm(n,n,9,(4,4),seed=101))*(.9+.2*fbm(n,n,9,(90,90),seed=102))[...,None],86)
     # adoquín en espiga
-    c=n//8;a=((x//c+y//c)%2);u=np.where(a==0,x%c,y%c);v=np.where(a==0,y%(c//2),x%(c//2));d=np.minimum(np.minimum(u,c-u),np.minimum(v,c//2-v));j=np.clip((5-d)/4,0,1);k=((x//c)*7+(y//c)*13+(np.where(a==0,y,x)%c)//(c//2)*5)%9/9.
-    im=mix((186,120,92),(214,158,124),k*.7+fbm(n,n,8,seed=103)*.3)*(.86+.28*fbm(n,n,9,(70,70),seed=104))[...,None];save('adoquin',im*(1-j[...,None])+np.array((120,104,88))*j[...,None],86)
+    c=n//8;w=(fbm(n,n,8,(8,8),seed=111)-.5)*7;w2=(fbm(n,n,8,(8,8),seed=112)-.5)*7;X=(x+w)%n;Y=(y+w2)%n;a=((X//c+Y//c)%2);u=np.where(a==0,X%c,Y%c);v=np.where(a==0,Y%(c//2),X%(c//2));d=np.minimum(np.minimum(u,c-u),np.minimum(v,c//2-v));mo=fbm(n,n,9,(24,24),seed=113);j=np.clip((3.4+(mo-.5)*5-d)/2.4,0,1);k=((X//c)*7+(Y//c)*13+(np.where(a==0,Y,X)%c)//(c//2)*5)%11/11.
+    g1=fbm(n,n,9,(60,60),seed=104);g2=fbm(n,n,9,(6,6),seed=114);im=mix((160,92,68),(206,148,112),np.clip(k*.62+g2*.55-.08,0,1));im=mix(im,np.array((122,84,72))+0*im,np.clip(((k*37%1)-.72)*2.4,0,.7));im=im*(.74+.52*g1)[...,None];bor=np.clip((11-d)/11,0,1)**2;im=im*(1-bor*.26)[...,None];poro=(fbm(n,n,9,(120,120),seed=115)>.66);im=im*(1-poro*.22)[...,None]
+    lic=np.clip((fbm(n,n,8,(5,5),seed=116)-.60)*5,0,1)*np.clip((14-d)/10,.15,1);jc=mix((118,104,84),(92,100,56),np.clip((fbm(n,n,8,(7,7),seed=117)-.45)*4,0,1));im=im*(1-j[...,None])+jc*(.8+.4*g1)[...,None]*j[...,None];im=mix(im,np.array((112,120,74))+0*im,lic*.42);save('adoquin',im,88)
     save('concreto',mix((158,156,150),(190,187,178),fbm(n,n,9,(3,3),seed=105))*(.88+.24*fbm(n,n,9,(90,90),seed=106))[...,None],86)
     f=fbm(512,512,8,(10,10),seed=107)[...,None]
     for nm,c_ in(('p_rojo',(200,62,50)),('p_amarillo',(240,182,58)),('p_azul',(48,112,164)),('p_verde',(60,132,92))):save(nm,np.array(c_)*(.9+.2*f))
