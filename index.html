@@ -47,6 +47,7 @@ figure{margin:0;background:#fffdf8;padding:12px 12px 0;border-radius:4px;box-sha
 @media(pointer:coarse){#posturas{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;display:grid;grid-template-columns:repeat(3,70px);gap:8px;direction:rtl}#posturas button{flex-direction:column;gap:4px;min-width:0;width:70px;height:66px;padding:6px 1px;font-size:11.5px;justify-content:center;direction:ltr}#posturas kbd,.pc{display:none!important}#posturas svg{display:block}#centro{bottom:calc(186px + env(safe-area-inset-bottom))}#dialogo{font-size:17px}}
 @media(pointer:coarse) and (orientation:landscape){#posturas{grid-template-columns:repeat(3,64px)}#posturas button{width:64px;height:58px}#centro{bottom:max(14px,env(safe-area-inset-bottom));width:44vw}}
 @media(orientation:portrait){.carta #guia{opacity:0}#truco{left:50%;translate:-50% 0;top:calc(66px + env(safe-area-inset-top))}#portada{justify-content:flex-end;background:linear-gradient(0deg,rgba(24,14,14,.82),rgba(24,14,14,.34) 40%,transparent 60%)}h1{font-size:clamp(92px,30vw,170px)}}
+@media(max-height:430px){#portada{gap:8px;padding-block:12px}h1{font-size:clamp(56px,24vh,92px)}#portada p{font-size:16px}#portada .gran{padding:14px 26px 11px}}
 @media(min-width:760px) and (max-height:760px){#final>div{width:min(860px,100%);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:30px;align-content:center}#final figure{grid-row:1/span 4}#final h2{align-self:end}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}#truco.on{animation:fijo 3.4s both!important}@keyframes fijo{0%,90%{opacity:1}100%{opacity:0}}}
 </style>
@@ -68,7 +69,7 @@ figure{margin:0;background:#fffdf8;padding:12px 12px 0;border-radius:4px;box-sha
 </div>
 <div id="palanca"><i></i></div>
 <div id="portada"><h1>Milo</h1><p>Tu casa anda un poco apagada. Tienes cuatro patas cortas, una gran nariz y toda la tarde.</p>
-<div id="carga"><span>Cargando la casa…</span><div><i id="barra"></i></div></div><button id="jugar" class="gran" hidden>Jugar</button><button id="retomar" class="clara" hidden>Continuar en el jardín</button></div>
+<div id="carga"><span>Cargando la casa…</span><div><i id="barra"></i></div></div><div class="fila"><button id="jugar" class="gran" hidden>Jugar</button><button id="retomar" class="clara" hidden>Continuar en el jardín</button></div></div>
 <div id="ajustes" class="panel" role="dialog" aria-label="Pausa" hidden><div><h2>Pausa</h2>
 <label for="vol">Volumen<input id="vol" type="range" min="0" max="100" value="80"></label><label for="sens">Velocidad de cámara<input id="sens" type="range" min="30" max="200" value="100"></label><label for="alternar">Mantener posturas con un toque<input id="alternar" type="checkbox"></label>
 <div class="pc" id="teclas"></div><p class="pc">Arrastra con el ratón para mover la cámara. También puedes usar un mando.</p><div class="fila"><button id="seguir" class="gran">Seguir jugando</button><button id="reiniciar" class="suave">Empezar de nuevo</button></div></div></div>
