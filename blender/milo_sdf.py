@@ -114,11 +114,15 @@ def jaw():
     # hueco para la lengua
     g.cut(g.cap((0,.30,.2925),(0,.384,.2750),.0125,.0068,1,.75),.003)
     return g.mesh()
-def tongue():
-    g=Field((-.03,.28,.24),(.03,.42,.31),.0014)
-    g.add(g.cap((0,.305,.2855),(0,.388,.2682),.0118,.0082,1.,.32))
-    g.cut(g.cap((0,.32,.2885),(0,.38,.2745),.0010,.0010),.003)
+def lengua(g,P,W,H,k):
+    """cinta gruesa que sale por encima de los dientes, dobla en el labio y cuelga"""
+    from scipy.interpolate import PchipInterpolator as I
+    P=np.array(P,float);u=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];q=np.linspace(0,u[-1],40);C=np.stack([I(u,P[:,i])(q) for i in range(3)],1);w=I(u,W)(q);h=I(u,H)(q);T=np.gradient(C,axis=0);d=None
+    for c,t,a,b in zip(C,T,w,h):t=t/np.linalg.norm(t);n=np.array((0,-t[2],t[1]));e=g.elo(c,((1,0,0),t,n),(a,k*2.2,b));d=e if d is None else np.minimum(d,e)
+    g.add(d);n=[C[i]+np.array((0,-T[i][2],T[i][1]))/np.linalg.norm(T[i])*h[i] for i in range(6,33,3)]
+    for a,b in zip(n[:-1],n[1:]):g.cut(g.cap(a,b,k*.22,k*.22),k*.7)
     return g.mesh()
+def tongue():return lengua(Field((-.03,.27,.21),(.03,.45,.32),.0012),[(0,.300,.2860),(0,.340,.2835),(0,.380,.2795),(0,.400,.2765),(0,.4115,.2690),(0,.4150,.2560),(0,.4135,.2400)],[.0095,.0120,.0120,.0118,.0122,.0118,.0070],[.0030,.0034,.0036,.0034,.0032,.0030,.0024],.0030)
 def ear(s):
     g=Field((-.115,.20,.18),(.115,.32,.36),.0019)
     # solapa: caps aplanados en x, ancha abajo

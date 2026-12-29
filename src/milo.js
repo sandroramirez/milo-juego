@@ -94,7 +94,7 @@ export class Milo {
     this.gira('head', Y, my2 * .40); this.gira('head', X, hd); this.gira('head', Z, lado + sac * .55 + this.mira.y * .10);
     // boca, ojos
     if (this.duerme) this.cierraOjos = 1; const jad = this.jadeo * (.62 + .38 * Math.sin(t * 13)), mas = this.mastica > 0 ? .5 + .5 * Math.sin(t * 22) : 0; this.mastica -= dt;
-    const abre = Math.max(lad * .62, jad * .34, mas * .22, this.llevando ? .13 : 0); this.gira('jaw', X, abre); this.gira('tongue', X, this.jadeo * .16);
+    const abre = Math.max(lad * .62, jad * .34, mas * .22, this.llevando ? .13 : 0); this.gira('jaw', X, abre); { const l = this.saca = (this.saca ?? 0) + (Math.min(1, this.jadeo * 1.15) - (this.saca ?? 0)) * Math.min(1, dt * 7), h = this.H.tongue.o; h.scale.set(.86 + .14 * l, .56 + .36 * l + .03 * l * Math.sin(t * 13), .22 + .56 * l); this.gira('tongue', X, l * (.02 + .04 * Math.sin(t * 13 + 1))); }
     this.parpadeo -= dt; if (this.parpadeo < 0) this.parpadeo = 1.6 + Math.random() * 3.6; const pk = this.parpadeo < .16 ? Math.sin(Math.PI * this.parpadeo / .16) : 0; this.cierra = hacia(this.cierra, this.cierraOjos, 7, dt);
     const lid = Math.max(pk, this.cierra, lad * .35, mas ? .25 : 0) - U * .10;
     if (Math.random() < dt * .8) this.sacada.set((Math.random() - .5) * .25, (Math.random() - .5) * .12, 0);

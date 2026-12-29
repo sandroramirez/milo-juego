@@ -29,7 +29,7 @@ def paint(o,fn):
 def mat(name,rough,spec=.5,coatw=0):
     m=bpy.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;b=nt.nodes['Principled BSDF'];vc=nt.nodes.new('ShaderNodeVertexColor');vc.layer_name='Col'
     nt.links.new(vc.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=rough;b.inputs['Coat Weight'].default_value=coatw;return m
-M={k:mat(k,*a) for k,a in dict(humedo=(.18,.5,.6),unas=(.22,),parpado=(.5,),bigote=(.4,)).items()}
+M={k:mat(k,*a) for k,a in dict(lengua=(.42,.4,.0),humedo=(.18,.5,.6),unas=(.22,),parpado=(.5,),bigote=(.4,)).items()}
 def imagen(n,A,color):
     # la imagen se guarda en disco para que el .glb la lleve comprimida
     R=A.shape[0];im=bpy.data.images.new(n,R,R,alpha=False,float_buffer=False);im.colorspace_settings.name='sRGB' if color else 'Non-Color'
@@ -81,7 +81,7 @@ for part,ob,(v,f),ra,sm,(ox,oy) in(('jaw','mandibula',S.jaw(),.16,5,(0,0)),('ear
     alfa(o,part);otros.append(o);parts['jaw' if part=='jaw' else 'ear'+ob[-1]]=o
 m2=matT('pelaje2',imagen('color2',C2,1),imagen('relieve2',N2,0),.46)
 for o in otros:o.data.materials.append(m2)
-v,f=S.tongue();o=obj('lengua',v,f,.25);paint(o,lambda P,N:np.c_[srgb(186,84,90)*(.86+.28*DT.granos(P,900/S.ESC)[:,None]),np.zeros(len(P))]);o.data.materials.append(M['humedo']);parts['tongue']=o
+v,f=S.tongue();o=obj('lengua',v,f,.25);paint(o,lambda P,N:np.c_[srgb(222,112,118)*(.86+.28*DT.granos(P,900/S.ESC)[:,None]),np.zeros(len(P))]);o.data.materials.append(M['lengua']);parts['tongue']=o
 # ojos y parpados
 ER=S.ER
 EC=lambda s:np.array((s*S.EC[0],S.EC[1],S.EC[2]));ED=lambda s:np.array((s*S.ED[0],S.ED[1],S.ED[2]))/np.linalg.norm(S.ED)

@@ -12,14 +12,14 @@ export class Sonido {
   iniciar() {
     if (this.listo) { this.ctx.resume?.(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    const c = this.ctx = new A(); this.sal = c.createGain(); this.sal.gain.value = this.vol; const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 14; lim.knee.value = 6; lim.attack.value = .002; lim.release.value = .12; const fin = c.createGain(); fin.gain.value = .80; this.sal.connect(lim).connect(fin).connect(c.destination); this.canales = {};
+    const c = this.ctx = new A({ latencyHint: matchMedia('(pointer:coarse)').matches ? 'balanced' : 'interactive' }); this.sal = c.createGain(); this.sal.gain.value = this.vol; const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 14; lim.knee.value = 6; lim.attack.value = .002; lim.release.value = .12; const fin = c.createGain(); fin.gain.value = .80; this.sal.connect(lim).connect(fin).connect(c.destination); this.canales = {};
     // eco de habitación
     const n = c.sampleRate * .7, ir = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.6); }
     this.eco = c.createConvolver(); this.eco.buffer = ir; const ge = c.createGain(); ge.gain.value = .22; this.eco.connect(ge).connect(this.sal);
     this.fx = c.createGain(); this.fx.connect(this.sal); this.fx.connect(this.eco); this.mus = c.createGain(); this.mus.gain.value = 1; this.bus = c.createGain(); this.bus.gain.value = MUSICA; this.mus.connect(this.bus); this.bus.connect(this.sal); this.bus.connect(this.eco); this.ambi = c.createGain(); this.ambi.connect(this.sal);
     const r = c.createBuffer(1, c.sampleRate, c.sampleRate), d = r.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.ruido = r;
     this.ambientes();
-    this.cuerdas = {}; this.paso = 0; this.prox = c.currentTime + .1; this.listo = true; c.resume?.(); this.reloj = setInterval(() => this.agenda(), 60);
+    this.cuerdas = {}; this.paso = 0; this.prox = c.currentTime + .1; this.listo = true; c.resume?.(); this.reloj = setInterval(() => this.agenda(), 200);
   }
   // --- ambiente: reloj y cuarto dentro; viento, pájaros y fuente fuera
   ambientes() {
@@ -27,7 +27,7 @@ export class Sonido {
     this.amb = { cuarto: capa('lowpass', 220, .3, .05), viento: capa('bandpass', 420, .5, .085), hojas: capa('highpass', 4200, .4, .016), agua: capa('bandpass', 1500, .35, 0), agua2: capa('highpass', 3300, .3, 0) }; this.pajaro = c.currentTime + 2; this.tic = c.currentTime + 1; this.oido = { x: 0, z: 0, a: 0 };
   }
   oye(pos, rumbo, fuera, fuente) { // se llama en cada cuadro
-    if (!this.listo) return; const c = this.ctx, t = c.currentTime; Object.assign(this.oido, { x: pos.x, z: pos.z, a: rumbo }); this.fuera = fuera; const A = this.amb, v = 1 + .5 * Math.sin(t * .31) + .3 * Math.sin(t * .83), pon = (k, g) => A[k].a.gain.setTargetAtTime(g, t, .25); pon('cuarto', .05 * (1 - fuera)); pon('viento', (.008 + .026 * fuera) * v); pon('hojas', .0042 * fuera * v * v); A.viento.b.frequency.setTargetAtTime(330 + 170 * v, t, .4); const f = fuente ? fuente.k / (1 + fuente.d * fuente.d * .55) : 0; pon('agua', f * .20); pon('agua2', f * .085);
+    if (!this.listo) return; const c = this.ctx, t = c.currentTime; if (!this.callado && c.state !== 'running' && performance.now() > (this.revive || 0)) { this.revive = performance.now() + 700; c.resume?.()?.catch?.(() => { }); } Object.assign(this.oido, { x: pos.x, z: pos.z, a: rumbo }); this.fuera = fuera; const A = this.amb, v = 1 + .5 * Math.sin(t * .31) + .3 * Math.sin(t * .83), pon = (k, g) => A[k].a.gain.setTargetAtTime(g, t, .25); pon('cuarto', .05 * (1 - fuera)); pon('viento', (.008 + .026 * fuera) * v); pon('hojas', .0042 * fuera * v * v); A.viento.b.frequency.setTargetAtTime(330 + 170 * v, t, .4); const f = fuente ? fuente.k / (1 + fuente.d * fuente.d * .55) : 0; pon('agua', f * .20); pon('agua2', f * .085);
     if (t > this.pajaro) { this.pajaro = t + 1.4 + Math.random() * 5; if (fuera > .15) this.trino(fuera); } if (t > this.tic) { this.tic = t + 1; if (fuera < .6) this.soplo(t, .02, 'bandpass', this.toc ? 2600 : 2100, 9, this.env(t, .001, .035 * (1 - fuera), .02)); this.toc = !this.toc; }
   }
   trino(g) { const c = this.ctx; let t = c.currentTime; const p = c.createStereoPanner(); p.pan.value = Math.random() * 1.8 - .9; const s = c.createGain(); s.gain.value = .10 * g * (.35 + Math.random() * .65); s.connect(p); p.connect(this.fx); const f = 2600 + Math.random() * 2200, n = 2 + Math.random() * 5 | 0, m = Math.random() < .5; for (let i = 0; i < n; i++) { const d = .05 + Math.random() * .09, o = this.osc('sine', f * (1 + (m ? i * .05 : (i % 2) * .16)), t, d + .06, this.env(t, .008, .5, d, s)); o.frequency.linearRampToValueAtTime(f * (m ? 1.25 : .82) * (1 + Math.random() * .1), t + d); t += d + .04 + Math.random() * .05; } }
@@ -75,7 +75,7 @@ export class Sonido {
   golpe(f = 1) { if (!this.listo) return; const t = this.ctx.currentTime; const o = this.osc('sine', 260, t, .12, this.env(t, .002, .18 * f, .09)); o.frequency.exponentialRampToValueAtTime(110, t + .1); }
   puerta() { if (!this.listo) return; const t = this.ctx.currentTime; this.golpe(1.6); const g = this.env(t + .15, .3, .05, 1.1); const o = this.osc('sawtooth', 210, t + .15, 1.5, g); o.frequency.linearRampToValueAtTime(330, t + 1.3); }
   voz(largo = 5, tono = 1) { // sílabas sin palabras: vocales con dos resonancias que se mueven y consonantes suaves
-    if (!this.listo) return; const c = this.ctx, V = [[820, 1350], [480, 1950], [500, 900], [340, 2250], [640, 1150]], fo = .75 + tono * .25; let t = c.currentTime + .02, v = V[Math.random() * 5 | 0]; const base = 205 * tono; this.aparta(largo * .135 + .15, .42);
+    if (!this.listo) return; const c = this.ctx, V = [[820, 1350], [480, 1950], [500, 900], [340, 2250], [640, 1150]], fo = .75 + tono * .25; let t = c.currentTime + .02, v = V[Math.random() * 5 | 0]; const base = 205 * tono; this.aparta(largo * .135 + .15, .58);
     for (let i = 0; i < largo; i++) { const w = V[Math.random() * 5 | 0], d = .095 + Math.random() * .055, f = base * (1.12 - .22 * i / largo + (i === largo - 1 ? -.06 : (Math.random() - .5) * .24)), g = this.env(t, .022, .34, d), mix = c.createGain(); if (Math.random() < .5) this.soplo(t - .018, .03, 'bandpass', 2600 + Math.random() * 2600, 1.2, this.env(t - .018, .005, .10, .022)); for (const [q, a] of [[0, 1], [1, .62]]) { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 5; b.frequency.setValueAtTime((v[q] + w[q]) / 2 * fo, t); b.frequency.linearRampToValueAtTime(w[q] * fo, t + d * .5); const ga = c.createGain(); ga.gain.value = a * 2.2; mix.connect(b).connect(ga).connect(g); } const al = c.createBiquadFilter(); al.type = 'highpass'; al.frequency.value = 2600; const ag = c.createGain(); ag.gain.value = .18; mix.connect(al).connect(ag).connect(g);
       const o = this.osc('sawtooth', f, t, d + .08, mix), l = c.createOscillator(), lg = c.createGain(); o.frequency.linearRampToValueAtTime(f * (i === largo - 1 ? .86 : .94 + Math.random() * .16), t + d); l.frequency.value = 5.8; lg.gain.value = f * .018; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + d + .1); v = w; t += d + (Math.random() < .18 ? .10 : .02); }
   }
@@ -84,20 +84,40 @@ export class Sonido {
     const s = c.createBufferSource(); s.buffer = this.cuerdas[k]; const g = c.createGain(); g.gain.value = p * 2; s.connect(g).connect(dest); s.start(t);
   }
   exito() { if (!this.listo) return; const t = this.ctx.currentTime; this.aparta(.9, .55); const b = this.tono(); [0, 4, 7, 12, 16].forEach((n, i) => { const f = b * Math.pow(2, n / 12); this.nota(f, t + i * .075, .34); this.osc('sine', f * 2, t + i * .075, .4, this.env(t + i * .075, .004, .05, .3)); }); }
+  // La música se prepara por adelantado en trozos de cuatro compases: si el juego se atrasa un momento, la canción sigue sonando.
   agenda() {
-    const c = this.ctx, par = this.tema === 'parque', jar = this.tema === 'jardin' || par, sem = 60 / (par ? 126 : jar ? 116 : 104) / 2; if (document.hidden) { this.prox = c.currentTime + .2; return; } if (this.prox < c.currentTime - .4) this.prox = c.currentTime + .1;
-    while (this.prox < c.currentTime + .22) {
-      const p = this.paso++, t = this.prox + (p % 2 ? sem * .14 : 0); this.prox += sem; const comp = Math.floor(p / 8) % 8, i = p % 8, cp = this.capa, vuelta = Math.floor(p / 64) % 6, parteB = cp >= 2 && (vuelta === 2 || vuelta === 4), B = PARTE_B[this.tema];
+    if (window.OfflineAudioContext && this.ctx instanceof OfflineAudioContext || this.directo) { const c = this.ctx; if (this.prox < c.currentTime - .4) this.prox = c.currentTime + .1; while (this.prox < c.currentTime + .5) { const p = this.paso++, s = this.sem(); this.toca(p, this.prox, s); this.prox += s; } return; }
+    if (!this.haciendo) this.orquesta().catch(e => { console.warn('música en directo', e); this.directo = true; this.prox = this.ctx.currentTime + .1; }).finally(() => this.haciendo = false);
+  }
+  sem(tema = this.tema) { return 30 / { casa: 104, jardin: 116, parque: 126 }[tema]; }
+  async orquesta() {
+    const c = this.ctx, now = c.currentTime; if (c.state !== 'running') return; const F = this.fila = (this.fila || []).filter(e => e.fin > now), u = F.at(-1), tema = this.tema, capa = this.capa; let t0, k, corta = false;
+    if (!u) { t0 = now + .15; k = this.ultTema === tema ? this.comp || 0 : 0; }
+    else if (u.tema !== tema || u.capa !== capa) { corta = true; for (const e of F) { for (let i = 0; i <= e.n; i++) { const t = e.t0 + i * 8 * e.s; if (t > now + .55 && t <= e.fin + .001) { t0 = t; k = e.k + i; break; } } if (t0) break; } if (!t0) { t0 = u.fin; k = u.k + u.n; } if (u.tema !== tema) k = 0; }
+    else if (u.fin - now < 9) { t0 = u.fin; k = u.k + u.n; } else return;
+    this.haciendo = true; const s = this.sem(tema), n = 4 - k % 4, b = await this.trozo(tema, capa, k % 48, n, s);
+    if (corta) for (const e of [...F]) if (e.fin > t0 + .001) { if (e.t0 >= t0 - .001) { e.o.stop(); F.splice(F.indexOf(e), 1); } else { e.g.gain.setTargetAtTime(0, t0, .15); e.o.stop(t0 + 1.2); e.n = Math.round((t0 - e.t0) / e.s / 8); e.fin = t0; } }
+    const o = c.createBufferSource(), g = c.createGain(); o.buffer = b; o.connect(g).connect(this.mus); const ya = c.currentTime + .03; if (t0 < ya) { g.gain.setValueAtTime(0, ya); g.gain.linearRampToValueAtTime(1, ya + .08); o.start(ya, ya - t0); } else o.start(t0);
+    F.push({ o, g, t0, k, n, s, fin: t0 + n * 8 * s, tema, capa }); this.comp = k + n; this.ultTema = tema;
+  }
+  async trozo(tema, capa, k, n, s) {
+    const C = this.guardados ||= new Map(), id = [tema, capa, k, n].join(); let b = C.get(id); if (b) { C.delete(id); C.set(id, b); return b; }
+    const SR = 32000, O = new OfflineAudioContext(1, Math.ceil((n * 8 * s + 2) * SR), SR), q = Object.create(this); q.ctx = O; q.mus = O.createGain(); q.mus.connect(O.destination); q.cuerdas = this.cuerdasM ||= {}; q.tema = tema; q.capa = capa; for (let i = 0; i < n * 8; i++) q.toca(k * 8 + i, i * s, s);
+    b = await O.startRendering(); C.set(id, b); if (C.size > 14) C.delete(C.keys().next().value); return b;
+  }
+  toca(p, t, sem) {
+    { const c = this.ctx, par = this.tema === 'parque', jar = this.tema === 'jardin' || par; if (p % 2) t += sem * .14;
+      const comp = Math.floor(p / 8) % 8, i = p % 8, cp = this.capa, vuelta = Math.floor(p / 64) % 6, parteB = cp >= 2 && (vuelta === 2 || vuelta === 4), B = PARTE_B[this.tema];
       // casa: sol mayor. jardín: re mayor, más abierto
       const ac = (parteB ? B.ac : par ? [[131, 262, 330, 392], [165, 247, 330, 392], [175, 262, 349, 440], [196, 247, 294, 392], [220, 262, 330, 440], [175, 262, 349, 440], [196, 247, 349, 392], [131, 262, 330, 392]] : jar ? [[147, 220, 294, 370], [185, 220, 277, 330], [196, 247, 294, 392], [220, 277, 330, 440], [147, 220, 294, 370], [123, 185, 247, 294], [196, 247, 294, 392], [220, 277, 330, 440]] : [[196, 247, 294, 392], [147, 220, 294, 370], [165, 247, 330, 392], [131, 262, 330, 392], [196, 247, 294, 392], [147, 220, 294, 370], [131, 262, 330, 392], [147, 220, 294, 440]])[comp];
       const pat = cp < 1 ? [0, -1, -1, 2, -1, -1, 1, -1] : par ? [0, 3, 2, -1, 1, 3, 2, 3] : jar ? [0, 2, 3, 1, 2, 3, 1, 3] : [0, 2, 1, 3, 2, 1, 3, 2]; if (pat[i] >= 0) this.nota(ac[pat[i]], t, (cp < 1 ? .13 : .16) * (.85 + Math.random() * .3), this.mus);
       if (i === 0 && cp >= 1) for (const n of [1, 2, 3]) this.cuerdaLarga(ac[n], t, sem * 8, cp >= 3 ? .020 : .012);
       if (cp >= 2 && (i === 0 || i === 3 || i === 6)) this.osc('triangle', ac[0] / 2 * (jar && i === 6 ? 1.5 : 1), t, .42, this.env(t, .008, .26, .32, this.mus));
       if (cp >= 3) { this.soplo(t, .04, 'highpass', 6500, .7, this.env(t, .004, i % 2 ? .032 : .055, .03, this.mus)); if (i === 2 || i === 6) this.soplo(t, .09, 'bandpass', 1700, 1.1, this.env(t, .001, .15, .07, this.mus)); if (i === 0 || (jar && i === 5)) { const o = this.osc('sine', 120, t, .16, this.env(t, .002, .34, .11, this.mus)); o.frequency.exponentialRampToValueAtTime(48, t + .11); } }
-      const canta = cp >= 4 && vuelta !== 5 || (jar && cp >= 2 && vuelta % 2 === 1);
+      const canta = (cp >= 4 || jar && cp >= 1) && vuelta !== 5; if (jar && cp >= 1 && !canta && pat[i] >= 0) this.nota(ac[pat[i]] * 2, t, .085, this.mus);
       if (canta) {
         const m1 = parteB ? B.mel : par ? [[7, 0, 4, 7, 0, 12, 0, 11], [9, 7, 0, 4, 0, 2, 4, 0], [9, 0, 5, 9, 0, 12, 0, 14], [11, 0, 0, 7, 9, 0, 7, 0], [12, 0, 9, 0, 4, 0, 9, 12], [14, 12, 0, 9, 0, 5, 0, 9], [7, 0, 11, 0, 14, 0, 12, 11], [12, 0, 0, 7, 0, 12, 0, 0]] : jar ? [[14, 0, 9, 0, 7, 9, 0, 6], [6, 0, 9, 0, 13, 0, 9, 0], [11, 0, 14, 0, 11, 9, 7, 0], [9, 0, 0, 7, 4, 0, 1, 0], [2, 0, 6, 9, 0, 14, 0, 13], [11, 0, 9, 0, 6, 0, 2, 0], [7, 9, 11, 0, 14, 0, 16, 0], [13, 0, 0, 0, 9, 0, 0, 0]] : [[7, 0, 9, 11, 0, 9, 7, 0], [6, 0, 9, 0, 6, 0, 2, 0], [7, 0, 11, 0, 9, 7, 4, 0], [4, 0, 7, 0, 12, 0, 11, 9], [11, 0, 11, 14, 0, 11, 9, 7], [9, 0, 6, 0, 2, 0, 6, 9], [12, 0, 11, 0, 9, 7, 4, 0], [6, 0, 9, 0, 14, 0, 0, 0]], mel = m1[comp][i];
-        if (mel) { const f = 261.6 * (par || jar ? 1 : 2) * Math.pow(2, mel / 12); if (vuelta % 2 && cp >= 4) this.marimba(f * 2, t, .10); else { const g = this.env(t, .03, .08, .30, this.mus), o = this.osc('sine', f * (jar ? 2 : 1), t, .4, g), l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.5; lg.gain.value = f * .012; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + .4); } if (cp >= 5) this.marimba(f * 1.5, t + sem * .5, .035); }
+        if (mel) { const f = 261.6 * (par || jar ? 1 : 2) * Math.pow(2, mel / 12); if (cp >= 4 ? vuelta % 2 : vuelta % 2 === 0) this.marimba(f * 2, t, cp >= 4 ? .10 : .075); else { const g = this.env(t, .03, .08, .30, this.mus), o = this.osc('sine', f * (jar ? 2 : 1), t, .4, g), l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.5; lg.gain.value = f * .012; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + .4); } if (cp >= 5) this.marimba(f * 1.5, t + sem * .5, .035); }
       }
     }
   }
