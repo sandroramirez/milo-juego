@@ -1,0 +1,93 @@
+// La primera tarde: la abuela no te ha visto, aprendes a sentarte, hueles la correa y la casa revive.
+import * as THREE from 'three';
+import { tecla } from './control.js';
+import { angulo } from './milo.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), hacia = (v, m, k, dt) => v + (m - v) * (1 - Math.exp(-k * dt)), $ = id => document.getElementById(id);
+export class Historia {
+  constructor(m) {
+    Object.assign(this, m); this.paso = 'inicio'; this.t = 0; this.tp = 0; this.alegria = 0; this.meta = 0; this.nGalletas = 0; this.senales = [0, 0, 0]; this.bien = 0; this.veces = 0; this.suelta = true; this.trucos = {}; this.cola = []; this.fin = false; this.olio = 0;
+    const g = n => this.mundo.g.getObjectByName(n); this.ab = { cab: g('a_cabeza'), bra: g('a_brazo'), ant: g('a_antebrazo'), tel: g('a_telefono'), raiz: g('abuela') }; this.caras = {}; this.ab.raiz.traverse(o => { if (o.isMesh) { o.receiveShadow = true; for (const k of ['ojo_abierto', 'ojo_feliz', 'boca_seria', 'boca_feliz']) if (o.name.startsWith(k)) (this.caras[k] ||= []).push(o); } }); this.cara('ojo_abierto', 'boca_seria');
+    this.pose = { b: 0, a: 0, bz: 0, cy: 0, cp: .42 }; this.quiereP = { b: 0, a: 0, bz: 0 }; this.atiende = false; this.brillo = new THREE.PointLight(0x9cc4ff, .5, 1.1, 2); this.brillo.position.set(0, .06, -.02); this.ab.tel.add(this.brillo);
+    this.premio = new THREE.Mesh(this.mundo.gGalleta, this.mundo.mGalleta); this.premio.visible = false; this.ab.ant.add(this.premio); this.premio.position.set(-.035, .035, .315); this.vuelo = null;
+    this.frente = this.mundo.silla.clone().addScaledVector(this.mundo.frente, 1.35);
+    this.rastros = []; this.olores(); this.control.alLadrar = () => this.ladrar();
+  }
+  cara(o, b) { for (const k in this.caras) this.caras[k].forEach(m => m.visible = k === o || k === b); }
+  // --- textos en pantalla
+  di(txt, seg = 3.6) { this.cola.push([txt, seg]); } 
+  objetivo(t) { const e = $('objetivo'); if (e.textContent === t) return; e.classList.remove('nuevo'); void e.offsetWidth; e.textContent = t; e.classList.toggle('nuevo', !!t); }
+  pista(t) { const e = $('pista'); if (e.dataset.t === t) return; e.dataset.t = t || ''; e.replaceChildren(); (t || '').split(/(\[\w+\])/).forEach(p => { const m = p.match(/^\[(\w+)\]$/); if (m) { const k = document.createElement('kbd'); k.textContent = this.control.tactil ? { agachar: 'Agacharse', arriba: 'Arriba', abajo: 'Oler', pata: 'Pata', ladrar: 'Ladrar', mover: 'la palanca' }[m[1]] : m[1] === 'mover' ? ['adelante', 'izquierda', 'atras', 'derecha'].map(q => tecla(this.control.mapa[q])).join(' ') : tecla(this.control.mapa[m[1]]); e.append(k); } else e.append(p); }); e.classList.toggle('on', !!t); }
+  truco(nombre, nivel) { this.trucos[nombre] = nivel; $('t-nombre').textContent = nombre; $('t-nivel').textContent = ['', 'Lo entiendo', 'Me sale', 'Lo hago mío'][nivel]; const c = $('truco'); c.querySelectorAll('i').forEach((q, i) => q.classList.toggle('on', i < nivel)); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); document.body.classList.add('carta'); clearTimeout(this.tCarta); this.tCarta = setTimeout(() => document.body.classList.remove('carta'), 3300); this.son.exito(); this.anuncia(`Truco: ${nombre}. ${$('t-nivel').textContent}.`); }
+  anuncia(t) { $('voz').textContent = t; }
+  ir(p) { this.paso = p; this.tp = 0; }
+  dist() { return Math.hypot(this.milo.pos.x - this.mundo.silla.x, this.milo.pos.z - this.mundo.silla.z); }
+  mirandola() { const m = this.milo.pos, s = this.mundo.silla; return Math.abs(angulo(Math.atan2(s.x - m.x, s.z - m.z) - this.milo.rumbo)) < .85; }
+  ladrar() {
+    const M = this.milo; if (M.ladrido < .24) return; M.ladrar(); this.son.ladrido(); this.onda(); if (M.llevando) { M.llevando = null; const c = this.mundo.correa; c.position.y = .002; c.rotation.set(0, M.rumbo, 0); const e = this.mundo.choque(c.position.x, c.position.z, .08, .05, true, {}); c.position.x += e.x; c.position.z += e.z; this.espera = .8; this.son.golpe(.7); }
+    if (this.paso === 'llamar') { if (this.dist() < 2.4) { this.ir('atender'); this.atiende = true; } else this.pista('Acércate más a la abuela y ladra con [ladrar]'); }
+    else if (this.paso === 'libre' && this.dist() < 2.2 && Math.random() < .5) this.di(['¡Ja, ja! Sí, sí, ya te oí.', '¡Qué vozarrón para tan poca altura!', '¿Quién es el perro más guapo?'][Math.random() * 3 | 0], 2.4);
+  }
+  onda() { const e = $('onda'); const p = this.milo.boca.clone().project(this.camara); if (p.z > 1) return; e.style.left = (p.x * .5 + .5) * 100 + '%'; e.style.top = (-p.y * .5 + .5) * 100 + '%'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+  lanza() { const a = this.premio.getWorldPosition(V()); const m = this.vuelo = { o: new THREE.Mesh(this.premio.geometry, this.premio.material), a, t: 0 }; m.o.castShadow = true; m.o.position.copy(a); this.escena.add(m.o); this.premio.visible = false; }
+  come() { this.milo.mastica = .95; this.son.crujido(); this.meta = Math.min(1, this.meta + .04); }
+  // --- olores
+  olores() {
+    const N = this.nOl = 260, g = new THREE.BufferGeometry(); this.olP = new Float32Array(N * 3); this.olC = new Float32Array(N * 4); g.setAttribute('position', new THREE.BufferAttribute(this.olP, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.olC, 4));
+    this.mOl = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 }, px: { value: 1 } }, vertexShader: 'attribute vec4 color;varying vec4 c;uniform float px;void main(){c=color;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=px*(26.+30.*color.a)/max(.3,-p.z);}', fragmentShader: 'varying vec4 c;uniform float k;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),1.7)*c.a*k;gl_FragColor=vec4(c.rgb*a*1.2,a);}' }); const p = new THREE.Points(g, this.mOl); p.frustumCulled = false; p.renderOrder = 5; this.escena.add(p);
+    const c = this.mundo.correa.position; this.ruta = new THREE.CatmullRomCurve3([this.frente.clone().setY(.05), V(.15, .05, .35), V(.05, .05, -.75), V(-.45, .05, -1.45), V(-.85, .05, -1.85), c.clone().setY(.03)]);
+  }
+  pintaOlor(dt, N) {
+    this.mOl.uniforms.k.value = N; if (N < .01) return; const P = this.olP, C = this.olC, M = this.milo.pos, correa = this.paso === 'oler', nr = correa ? 150 : 0, p = V();
+    for (let i = 0; i < this.nOl; i++) { let r, g, b, a; const h = (i * .61803) % 1, h2 = (i * .7548) % 1; if (i < nr) { const u = (h + this.t * .045) % 1; this.ruta.getPointAt(u, p); p.x += Math.sin(this.t * 1.3 + i) * .05 + (h2 - .5) * .08; p.z += Math.cos(this.t * 1.1 + i * 2) * .05; p.y = .03 + .05 * h2 + .02 * Math.sin(this.t * 2 + i); r = 1; g = .34; b = .30; a = (.5 + .5 * Math.sin(i + this.t * 3)) * Math.min(1, u * 8) * .8 + .2; }
+      else { const G = this.mundo.galletas, q = G[i % G.length]; if (!q?.visible) { C[i * 4 + 3] = 0; continue; } const u = (h + this.t * .16) % 1, d = Math.hypot(M.x - q.position.x, M.z - q.position.z), L = Math.min(d * .75, 1.5), an = Math.atan2(M.x - q.position.x, M.z - q.position.z) + (h2 - .5) * .9; p.set(q.position.x + Math.sin(an) * L * u, .03 + u * .16 + .02 * Math.sin(i), q.position.z + Math.cos(an) * L * u); r = 1; g = .74; b = .26; a = (1 - u) * (d < 2.6 ? .8 : .22); }
+      P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; C[i * 4] = r; C[i * 4 + 1] = g; C[i * 4 + 2] = b; C[i * 4 + 3] = a; }
+    const G = this.mOl; this.escena.children; const ge = this.escena.children.find(o => o.material === G).geometry; ge.attributes.position.needsUpdate = ge.attributes.color.needsUpdate = true;
+  }
+  actualizar(dt, t) {
+    this.t = t; this.tp += dt; const M = this.milo, W = this.mundo, d = this.dist(), post = M.quiere, sentado = M.S > .82;
+    // subtítulos
+    if (this.hablando > 0) { this.hablando -= dt; if (this.hablando <= 0) $('dialogo').classList.remove('on'); } else if (this.cola.length) { const [x, s] = this.cola.shift(); $('d-texto').textContent = x; $('dialogo').classList.add('on'); this.hablando = s; this.son.voz(Math.min(13, 2 + x.length / 6 | 0)); }
+    const mirando = this.atiende;
+    switch (this.paso) {
+      case 'inicio': this.objetivo('Llama la atención de la abuela'); this.pista('Muévete con [mover]'); if (Math.hypot(M.pos.x - this.x0, M.pos.z - this.z0) > .7) { this.ir('llamar'); } break;
+      case 'llamar': if (this.tp < .1) this.pista('Acércate a la abuela y ladra con [ladrar]'); break;
+      case 'atender': if (this.tp > .1 && !this.dicho) { this.dicho = 1; this.pista(''); this.di('¿Milo? Uy, mi amor, no te había visto.', 3); this.di('A ver si te acuerdas… ¡siéntate!', 3); this.objetivo('Descubre qué te pide la abuela'); } if (this.tp > 3.4) { this.ir('sentar'); this.gesto(true); } break;
+      case 'sentar': this.aprende(dt, d, post, sentado); break;
+      case 'pedir': if (!this.dicho2) { this.dicho2 = 1; this.di('¡Qué mirada! Con esa cara, ¿quién te dice que no?', 3.4); this.di('Te sacaría a pasear, pero… ¿dónde dejé tu correa?', 3.8); } if (this.tp > 6.6) { this.ir('oler'); this.objetivo('Encuentra la correa por el olor'); this.meta = Math.max(this.meta, .22); this.son.capa = 1; } break;
+      case 'oler': this.rastrea(dt); break;
+      case 'llevar': if (!M.llevando) { this.pista('Recoge la correa: acércale el hocico'); this.recoger(); } else if (d < 1.75) { this.pista(this.control.tactil || this.tp > 5 ? 'Siéntate para entregarla: [agachar] y [arriba]' : 'Ya sabes cómo pedir las cosas…'); if (sentado && this.mirandola()) this.entrega(); } else this.pista(''); break;
+      case 'fiesta': if (this.tp > 2.2 && !this.dicho3) { this.dicho3 = 1; this.di('¡Mi correa! ¡Encontraste tu correa, Milo!', 3.2); this.di('Ya basta de teléfono. ¡Nos vamos a pasear!', 3.4); } if (this.tp > 4.5 && !W.abre) { W.abre = true; this.son.puerta(); } if (this.tp > 8.5) { this.ir('libre'); this.objetivo('Sal al jardín cuando quieras'); this.di('Antes de salir… ¿me das la pata?', 3.4); this.mano = true; } break;
+      case 'libre': this.pideP(dt, d, sentado); if (M.pos.z > 3.0 && !this.fin) { this.fin = true; this.alTerminar(); } break;
+    }
+    // galletas escondidas
+    for (const g of W.galletas) if (g.visible && Math.min(Math.hypot(g.position.x - M.boca.x, g.position.z - M.boca.z), Math.hypot(g.position.x - M.pos.x - Math.sin(M.rumbo) * .30, g.position.z - M.pos.z - Math.cos(M.rumbo) * .30)) < (M.N > .4 || M.C > .4 ? .17 : .125)) { g.visible = false; this.nGalletas++; this.come(); this.son.clic(1); $('n-galletas').textContent = this.nGalletas; $('galletas').classList.remove('nuevo'); void $('galletas').offsetWidth; $('galletas').classList.add('nuevo'); if (this.nGalletas === 5) this.di('¿Quién se comió las galletas de la visita?', 3); }
+    if (this.vuelo) { const q = this.vuelo; q.t += dt * 1.9; const u = Math.min(1, q.t); q.o.position.lerpVectors(q.a, M.boca, u); q.o.position.y += Math.sin(Math.PI * u) * .22; q.o.rotation.x += dt * 9; if (u >= 1) { this.escena.remove(q.o); this.vuelo = null; this.come(); } }
+    // olfato
+    this.olio -= dt; if (M.N > .6 && this.olio < 0) { this.olio = .62; this.son.olfateo(); } this.pintaOlor(dt, M.N);
+    // abuela
+    const p = this.pose, q = this.quiereP; p.b = hacia(p.b, q.b, 5, dt); p.a = hacia(p.a, q.a, 5, dt); p.bz = hacia(p.bz, q.bz, 5, dt); const vaiven = q.a < -.2 ? Math.sin(t * 5) * .05 : 0; this.ab.bra.rotation.set(p.b, 0, p.bz); p.ay = hacia(p.ay || 0, q.a < -.9 ? q.ay || 0 : 0, 5, dt); this.ab.ant.rotation.set(p.a + vaiven, p.ay + (p.ay > .3 ? Math.sin(t * 9) * .16 : 0), 0);
+    let cy = 0, cp = .46 + Math.sin(t * .6) * .02; if (mirando) { const l = this.ab.raiz.worldToLocal(M.punto('head', 0, 0, .04)); cy = Math.max(-1, Math.min(1, Math.atan2(l.x, l.z))); cp = Math.max(.05, Math.min(.62, Math.atan2(1.15 - l.y, Math.hypot(l.x, l.z)) * .75)); if (Math.hypot(l.x, l.z) < .3) cy = 0; } p.cy = hacia(p.cy, cy, 4, dt); p.cp = hacia(p.cp, cp, 4, dt); this.ab.cab.rotation.set(p.cp + (this.hablando > 0 ? Math.sin(t * 9) * .018 : 0), p.cy, this.alegria > .5 ? Math.sin(t * 1.7) * .04 : 0, 'YXZ');
+    this.alegria = hacia(this.alegria, this.meta, this.paso === 'fiesta' ? .9 : 1.4, dt);
+    M.alegria = Math.min(1, .28 + this.alegria * .8 + (mirando ? .18 : 0) + (M.mastica > 0 ? .4 : 0)); M.jadeo = hacia(M.jadeo, (this.alegria > .5 || M.vel > 1.4) && !M.llevando && M.mastica < 0 && M.N < .3 && M.ladrido > .5 ? 1 : 0, 3, dt);
+    M.mirar = d < 2.6 && this.paso !== 'oler' && this.paso !== 'inicio' ? (this.premio.visible ? this.premio.getWorldPosition(this._v ||= V()) : this.ab.cab.getWorldPosition(this._v ||= V())) : null; M.ladeaM = this.hablando > 0 && d < 2.6 ? Math.sin(t * .8) > .2 ? .26 : -.20 : 0;
+    if (M.llevando) { const c = W.correa; c.position.copy(M.punto('head', 0, -.052, .100)); c.rotation.set(.2, M.rumbo + 1.57, .15); }
+  }
+  gesto(si) { if (si) { Object.assign(this.quiereP, { b: -.30, a: -.30, bz: .10 }); this.premio.visible = true; } else { Object.assign(this.quiereP, { b: 0, a: 0, bz: 0 }); this.premio.visible = false; } }
+  aprende(dt, d, post, sentado) {
+    const s = [d < 1.95 && this.mirandola() ? 1 : 0, post.agachar, post.arriba], n = s[0] + s[1] + s[2], M = this.milo; if (!this.premio.visible && !this.vuelo && this.tp > 1.2) this.gesto(true);
+    $('senales').classList.toggle('on', true); s.forEach((v, i) => { if (v && !this.senales[i] && s[0]) { this.son.clic(n); } $('senales').children[i].classList.toggle('on', !!v); }); this.senales = s;
+    if (!sentado) this.suelta = true; if (n === 3 && sentado && this.suelta) this.bien += dt; else this.bien = 0;
+    if (this.tp > (this.veces ? 7 : 2.5)) this.pista(d > 1.95 ? 'Ponte delante de la abuela' : !this.mirandola() ? 'Mira a la abuela' : this.veces && this.tp < 12 ? 'Otra vez, tú puedes' : this.tp < 7 ? 'Prueba posturas: escucha el clic' : 'Quieto, usa [agachar] y [arriba] a la vez'); else this.pista(this.veces ? 'Levántate y hazlo otra vez' : 'Prueba posturas: escucha el clic');
+    if (this.bien > .65) { this.bien = 0; this.suelta = false; this.veces++; this.tp = 0; this.lanza(); this.gesto(false); this.meta = .10 * this.veces; this.truco('Sentarse y mirar', this.veces); if (this.control.alternar) { this.control.fijo.agachar = this.control.fijo.arriba = 0; } if (this.veces === 1) this.di('¡Muy bien! ¿Y otra vez?', 2.4); else { $('senales').classList.remove('on'); this.pista(''); this.objetivo(''); this.ir('pedir'); } }
+  }
+  recoger() { const c = this.mundo.correa.position, M = this.milo; this.espera = (this.espera || 0) - .016; if (this.espera < 0 && Math.hypot(c.x - M.boca.x, c.z - M.boca.z) < .17 && M.boca.y < .24) { M.llevando = 'correa'; this.son.clic(2); return true; } return false; }
+  rastrea(dt) {
+    const M = this.milo, c = this.mundo.correa.position, d = Math.hypot(c.x - M.pos.x, c.z - M.pos.z); if (M.N > .7) { this.olfateado = (this.olfateado || 0) + dt; if (this.olfateado > 1.2 && !this.trucos.Rastrear) this.truco('Rastrear', 1); }
+    this.pista(d < 1.15 && M.C < .5 ? 'Está ahí abajo: pasa agachado con [agachar]' : M.N < .4 ? 'Baja el hocico con [abajo] y sigue el rastro rojo' : ''); if (this.recoger()) { this.truco('Rastrear', 2); this.ir('llevar'); this.objetivo('Llévale la correa a la abuela'); this.meta = .34; this.son.capa = 2; M.sacudir(); if (this.control.alternar) this.control.fijo.abajo = 0; }
+  }
+  entrega() { const M = this.milo; M.llevando = null; this.mundo.correa.visible = false; this.pista(''); this.objetivo(''); this.ir('fiesta'); this.meta = 1; this.son.capa = 4; this.truco('Sentarse y mirar', 3); this.cara('ojo_feliz', 'boca_feliz'); this.ab.tel.visible = false; this.brillo.intensity = 0; Object.assign(this.quiereP, { b: -.2, a: -1.15, bz: .15, ay: .75 }); setTimeout(() => { if (!this.mano) Object.assign(this.quiereP, { b: 0, a: 0, bz: 0 }); }, 4200); }
+  pideP(dt, d, sentado) {
+    if (this.finMano && this.t > this.finMano) this.mano = false;
+    const M = this.milo, listo = this.trucos['Dar la pata']; if (this.mano && !listo) { Object.assign(this.quiereP, { b: -.12, a: .42, bz: 0 }); if (d < 2) this.pista('Frente a la abuela, dale la pata con [pata]'); else this.pista(''); if (d < 1.75 && this.mirandola() && M.Pt > .85) { this.dp = (this.dp || 0) + dt; if (this.dp > .5) { this.truco('Dar la pata', 1); this.finMano = this.t + 3.2; this.di('¡Qué caballero! Ahora sí, ¡al jardín!', 3); this.pista(''); this.come(); Object.assign(this.quiereP, { b: 0, a: 0, bz: 0 }); this.objetivo('Sal por la puerta hacia el jardín'); } } else this.dp = 0; }
+  }
+}
