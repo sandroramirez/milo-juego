@@ -1,6 +1,6 @@
 // La casa: luz precalculada en Blender, choques y objetos con los que Milo juega.
 import * as THREE from 'three';
-import { detallaTodo } from './humanos.js';
+
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t;
 export const U = { uFeliz: { value: 0 }, uLuzB: { value: null }, uOlfato: { value: 0 }, uSombra: { value: Array.from({ length: 7 }, () => new THREE.Vector4(0, -9, 0, .01)) }, uSombraJ: { value: Array.from({ length: 14 }, () => new THREE.Vector4(0, -9, 0, .01)) }, uOnda: { value: 0 }, uTarde: { value: 0 }, uFuente: { value: new THREE.Vector2(1.15, 7.7) } };
 const RANGO = 6;
@@ -27,7 +27,6 @@ export class Mundo {
     this.silla = V(SX, 0, SZ); this.frente = V(Math.sin(SA), 0, Math.cos(SA)); const pies = this.silla.clone().addScaledVector(this.frente, .54); this.cajas.push({ x: pies.x, z: pies.z, w: .3, d: .3, h: .55, low: 0, r: .17 });
     for (const k of ['a', 'b']) { const t = tex['luz' + k]; t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.channel = 1; t.anisotropy = 4; } U.uLuzB.value = tex.luzb;
     this.g.traverse(o => { if (o.isMesh && this.dentroDe(o, 'casa')) this.hornear(o, tex.luza); });
-    detallaTodo(this.g.getObjectByName('abuela'));
     this.exterior(tex); this.puerta_(tex); this.guirnalda(); this.objetos();
     this.fondo = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.3), new THREE.MeshBasicMaterial({ color: 0x4a2c1a, side: THREE.DoubleSide })); this.fondo.position.set((this.d.puerta[0] + this.d.puerta[1]) / 2, 1.1, 2.44); this.fondo.visible = false; this.e.add(this.fondo);
     this.motas(); this.solos = [this.plato_, this.correa, this.pMotas, this.cable_, ...this.bombillas, this.halos_, this.ventana_];

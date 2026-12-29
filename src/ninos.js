@@ -1,4 +1,4 @@
-// Lucía y Mateo: cuerpos por piezas, movidos por código con posturas que se mezclan.
+// Lucía y Mateo: cuerpos con huesos, movidos por código con posturas que se mezclan.
 import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), hacia = (v, m, k, dt) => v + (m - v) * (1 - Math.exp(-k * dt)), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 // ángulos: + en x inclina hacia delante; brazos: a = adelante/arriba, o = abre
@@ -11,14 +11,13 @@ const POSES = {
   sujeta: { y: 0, ml: 0, mr: 0, pl: 0, pr: 0, bl: 1.25, br: 1.45, ol: .02, or: .02, al: .85, ar: .85, t: -.06, c: -.42 },
   mano: { y: -.155, ml: 1.45, mr: 1.45, pl: -1.35, pr: -1.35, bl: .35, br: .80, ol: .1, or: .0, al: .5, ar: .05, t: .32, c: .30 }
 };
-import { articula, detallaTodo } from './humanos.js';
+import { Cara, viste } from './gente.js';
 export class Nino {
   constructor(raiz, nombre, sombra) {
-    this.g = raiz; this.n = nombre; this.h = {}; this.caras = {}; raiz.traverse(o => { const q = o.name.replace(nombre + '_', ''); if (!o.isMesh) this.h[q] = o; else { o.castShadow = o.receiveShadow = true; const m = q.match(/^(ojo|ceja|boca)_([a-z]+)/); if (m) (this.caras[m[0]] ||= []).push(o); } });
-    articula(this.h); detallaTodo(raiz); this.h.cabeza.scale.setScalar(1.13); this.rep = this.h.cadera.position.y; this.pose = { ...POSES.sentado }; this.meta = 'triste'; this.pos = raiz.position; this.rumbo = 0; this.ruta = []; this.vel = 0; this.fase = 0; this.t = Math.random() * 9; this.pis = 0; this.cara('triste'); this.parp = 2;
+    this.g = raiz; this.n = nombre; this.h = {}; raiz.traverse(o => { if (!o.isMesh) this.h[o.name.replace(nombre + '_', '')] = o; }); viste(raiz); this.rostro = new Cara(raiz); this.rep = this.h.cadera.position.y; this.pose = { ...POSES.sentado }; this.meta = 'triste'; this.pos = raiz.position; this.rumbo = 0; this.ruta = []; this.vel = 0; this.fase = 0; this.t = Math.random() * 9; this.pis = 0; this.cara('triste');
     const s = this.som = new THREE.Mesh(new THREE.PlaneGeometry(.62, .62), new THREE.MeshBasicMaterial({ map: sombra, transparent: true, depthWrite: false, opacity: .55 })); s.rotation.x = -Math.PI / 2; s.position.y = .018; raiz.add(s);
   }
-  cara(q) { this.animo = q; const v = q === 'feliz' ? ['ojo_feliz', 'ceja_feliz', 'boca_feliz'] : q === 'triste' ? ['ojo_abierto', 'ceja_triste', 'boca_triste'] : ['ojo_abierto', 'ceja_feliz', 'boca_feliz']; for (const k in this.caras) for (const o of this.caras[k]) o.visible = v.includes(k); }
+  cara(q) { this.animo = q; this.rostro.pone(q); }
   ir(p, vel = 1.1, fin = null) { this.ruta = p.map(q => q.isVector3 ? q : V(q[0], 0, q[1])); this.velMax = vel; this.fin = fin; this.meta = 'parado'; }
   actualizar(dt, alt) {
     this.t += dt; const t = this.t, m = this.ruta[0]; let obj = 0;
@@ -30,7 +29,7 @@ export class Nino {
     H.musloL.rotation.x = -P.ml - s * am + fe * .12; H.musloR.rotation.x = -P.mr + s * am + fe * .12; H.piernaL.rotation.x = -P.pl + Math.max(0, c) * am * 1.5; H.piernaR.rotation.x = -P.pr + Math.max(0, -c) * am * 1.5;
     H.torso.rotation.set(P.t + res + cor * .16, s * .10 * and, Math.sin(t * 1.1) * .015); H.brazoL.rotation.set(-P.bl + s * am * 1.0 + fe * .2, 0, P.ol); H.brazoR.rotation.set(-P.br - s * am * 1.0 - fe * .2, 0, -P.or); H.anteL.rotation.x = -P.al - cor * 1.0; H.anteR.rotation.x = -P.ar - cor * 1.0;
     let cy = Math.sin(t * .4) * .12, cp = P.c; if (this.mira) { const l = this.g.worldToLocal(V().copy(this.mira)); cy = clamp(Math.atan2(l.x, l.z), -1.1, 1.1); cp = clamp(Math.atan2(.98 + P.y - l.y, Math.hypot(l.x, l.z)), -.75, .7) - P.t; } this.cy = hacia(this.cy || 0, cy, 5, dt); this.cp = hacia(this.cp || 0, cp, 5, dt); H.cabeza.rotation.set(this.cp + (this.habla > 0 ? Math.sin(t * 11) * .035 : 0), this.cy, this.habla > 0 ? Math.sin(t * 5) * .05 : Math.sin(t * .7) * .03, 'YXZ'); this.habla = (this.habla || 0) - dt;
-    this.parp -= dt; if (this.parp < 0) this.parp = 2 + Math.random() * 3; for (const o of this.caras.ojo_abierto || []) o.scale.y = this.parp < .13 ? .15 : 1;
+    this.rostro.actualizar(dt, this.habla > 0);
   }
 }
 // Patitos: huyen de los perros, se buscan entre ellos y nadan con su mamá

@@ -47,11 +47,11 @@ def rasteriza(V,Nv,F,UV,R,Ao=None):
     return Pm,Nm,Tm,Bm,ok,Am
 def rellena(I,ok):
     k=distance_transform_edt(~ok,return_distances=False,return_indices=True);return I[k[0],k[1]]
-def pinta(V,Nv,F,UV,R,coat,part,PELO,E,ao=None):
+def pinta(V,Nv,F,UV,R,coat,part,PELO,E,ao=None,peina=None):
     Av=None
     if ao is not None: # la oclusión se promedia por vértice: así no marca las costuras del mapa
         r_=ao.shape[0];cen=UV.mean(1,keepdims=True);q=np.clip((UV+(cen-UV)*.18)*r_,0,r_-1).astype(int);s_=np.zeros(len(V));n_=np.zeros(len(V));np.add.at(s_,F.ravel(),ao[q[...,1],q[...,0]].ravel());np.add.at(n_,F.ravel(),1);Av=(s_/np.maximum(n_,1)).astype(np.float32)
-    Pm,Nm,Tm,Bm,ok,Am=rasteriza(V,Nv,F,UV,R,Av);P=Pm[ok];N=Nm[ok];N/=np.linalg.norm(N,axis=1)[:,None]+1e-9;T,B=Tm[ok],Bm[ok];C=peine(N,P,E);w=PELO['ancho']
+    Pm,Nm,Tm,Bm,ok,Am=rasteriza(V,Nv,F,UV,R,Av);P=Pm[ok];N=Nm[ok];N/=np.linalg.norm(N,axis=1)[:,None]+1e-9;T,B=Tm[ok],Bm[ok];C=peina(P,N) if peina else peine(N,P,E);w=PELO['ancho']
     def hebra(Q):
         s=0;n=9
         for i in range(n):s=s+ruido((Q+C*((i-n//2)/n*PELO['largo']))/w)*(1-abs(i-n//2)/n)
@@ -69,3 +69,9 @@ def iris(R,cs):
     y,x=np.mgrid[0:R,0:R]/(R-1)*2-1;r=np.hypot(x,y);a=np.arctan2(y,x);A=np.stack([np.cos(a)*7,np.sin(a)*7,r*2.2],-1).reshape(-1,3);f=(ruido(A*3)*.6+ruido(A*8+3)*.4).reshape(R,R)
     st=lambda p,q,v:np.clip((v-p)/(q-p),0,1);L=lambda c:np.array([((v/255+.055)/1.055)**2.4 for v in c]);c1,c2,c3=map(L,cs);k=st(.50,.92,r)[...,None];c=c3*(1-st(.46,.62,r)[...,None])+c1*st(.46,.62,r)[...,None];c=c*(1-k)+c2*k;c*=(1+.42*f)[...,None]
     c=c*(1-st(.86,.97,r)[...,None])+L((22,13,10))*st(.86,.97,r)[...,None];b=.47+.012*np.sin(a*9);c*=st(b-.02,b+.03,r)[...,None]*.985+.015;e=st(.99,1.02,r)[...,None];return np.clip(c*(1-e)+L((176,146,128))*e,0,1).astype(np.float32)
+
+def ojo_humano(R,c1,c2,ang=1.35,ir=.60):
+    """iris con fibras, borde oscuro y blanco del ojo; el radio 1 de la imagen equivale a `ang` radianes"""
+    y,x=np.mgrid[0:R,0:R]/(R-1)*2-1;r=np.hypot(x,y);a=np.arctan2(y,x);q=r*ang/ir;L=lambda c:np.array([((v/255+.055)/1.055)**2.4 for v in c]);st=lambda p,k,v:np.clip((v-p)/(k-p),0,1)
+    A=np.stack([np.cos(a)*9,np.sin(a)*9,q*1.6],-1).reshape(-1,3);f=(ruido(A*3)*.6+ruido(A*8+3)*.4).reshape(R,R);c=L(c1)*(1-st(.45,.95,q)[...,None])+L(c2)*st(.45,.95,q)[...,None];c=c*(1+.55*f)[...,None];c=c*(1-.80*st(.84,.99,q)[...,None]);c=c*(1+.9*np.clip(-y,0,1)*st(.4,.7,q)*(1-st(.8,.9,q)))[...,None]
+    c=c*(st(.40,.46,q)[...,None]*.985+.012);w=L((236,230,224))*(1-.30*st(.55,1.,r)[...,None]);w=w*(1-np.array((0,.16,.18))*st(.62,.95,r)[...,None]);e=st(.98,1.05,q)[...,None];c=c*(1-e)+w*e;b=np.maximum(1-st(.07,.11,np.hypot(x+.13,y-.17)),.55*(1-st(.03,.055,np.hypot(x-.13,y+.15))))[...,None];return np.clip(c*(1-b)+b*.98,0,1).astype(np.float32)

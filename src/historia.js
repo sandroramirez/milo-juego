@@ -2,18 +2,19 @@
 import * as THREE from 'three';
 import { tecla } from './control.js';
 import { angulo } from './milo.js';
+import { Cara } from './gente.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), hacia = (v, m, k, dt) => v + (m - v) * (1 - Math.exp(-k * dt)), $ = id => document.getElementById(id);
 export class Historia {
   constructor(m) {
     Object.assign(this, m); this.paso = 'inicio'; this.t = 0; this.tp = 0; this.alegria = 0; this.meta = 0; this.nGalletas = 0; this.senales = [0, 0, 0]; this.bien = 0; this.veces = 0; this.suelta = true; this.trucos = {}; this.cola = []; this.fin = false; this.olio = 0; this.halladas = new Set();
-    const g = n => this.mundo.g.getObjectByName(n); this.ab = { cab: g('a_cabeza'), bra: g('a_brazo'), ant: g('a_antebrazo'), tel: g('a_telefono'), raiz: g('abuela') }; this.caras = {}; this.ab.raiz.traverse(o => { if (o.isMesh) { o.receiveShadow = true; for (const k of ['ojo_abierto', 'ojo_feliz', 'boca_seria', 'boca_feliz']) if (o.name.startsWith(k)) (this.caras[k] ||= []).push(o); } }); this.cara('ojo_abierto', 'boca_seria');
+    const g = n => this.mundo.g.getObjectByName(n); this.ab = { cab: g('a_cabeza'), bra: g('a_brazo'), ant: g('a_antebrazo'), tel: g('a_telefono'), raiz: g('abuela') }; this.rostro = new Cara(this.ab.raiz); this.cara('seria');
     this.pose = { b: 0, a: 0, bz: 0, cy: 0, cp: .42 }; this.quiereP = { b: 0, a: 0, bz: 0 }; this.atiende = false; this.brillo = new THREE.PointLight(0x9cc4ff, .5, 1.1, 2); this.brillo.position.set(0, .06, -.02); this.ab.tel.add(this.brillo);
-    this.premio = new THREE.Mesh(this.mundo.gGalleta, this.mundo.mGalleta); this.premio.visible = false; this.ab.ant.add(this.premio); this.premio.position.set(-.035, .035, .315); this.vuelo = null;
+    this.premio = new THREE.Mesh(this.mundo.gGalleta, this.mundo.mGalleta); this.premio.visible = false; this.ab.ant.add(this.premio); this.premio.position.set(-.036, .020, .278); this.vuelo = null;
     this.frente = this.mundo.silla.clone().addScaledVector(this.mundo.frente, 1.35);
     this.rastros = []; this.olores(); this.control.alLadrar = () => this.ladrar();
   }
   get milo() { return this.yo; }
-  cara(o, b) { for (const k in this.caras) this.caras[k].forEach(m => m.visible = k === o || k === b); }
+  cara(q) { this.rostro.pone(q); }
   // --- textos en pantalla
   di(txt, seg = 3.6, quien = 'Abuela') { this.cola.push([txt, seg, quien]); } 
   objetivo(t) { const e = $('objetivo'); if (e.textContent === t) return; e.classList.remove('nuevo'); void e.offsetWidth; e.textContent = t; e.classList.toggle('nuevo', !!t); }
@@ -74,7 +75,7 @@ export class Historia {
     this.olio -= dt; if (M.N > .6 && this.olio < 0) { this.olio = .62; this.son.olfateo(); } this.pintaOlor(dt, M.N);
     // abuela
     const p = this.pose, q = this.quiereP; p.b = hacia(p.b, q.b, 5, dt); p.a = hacia(p.a, q.a, 5, dt); p.bz = hacia(p.bz, q.bz, 5, dt); const vaiven = q.a < -.2 ? Math.sin(t * 5) * .05 : 0; this.ab.bra.rotation.set(p.b, 0, p.bz); p.ay = hacia(p.ay || 0, q.a < -.9 ? q.ay || 0 : 0, 5, dt); this.ab.ant.rotation.set(p.a + vaiven, p.ay + (p.ay > .3 ? Math.sin(t * 9) * .16 : 0), 0);
-    let cy = 0, cp = .46 + Math.sin(t * .6) * .02; if (mirando) { const l = this.ab.raiz.worldToLocal(M.punto('head', 0, 0, .04)); cy = Math.max(-1, Math.min(1, Math.atan2(l.x, l.z))); cp = Math.max(.05, Math.min(.62, Math.atan2(1.15 - l.y, Math.hypot(l.x, l.z)) * .75)); if (Math.hypot(l.x, l.z) < .3) cy = 0; } p.cy = hacia(p.cy, cy, 4, dt); p.cp = hacia(p.cp, cp, 4, dt); this.ab.cab.rotation.set(p.cp + (this.hablando > 0 ? Math.sin(t * 9) * .018 : 0), p.cy, this.alegria > .5 ? Math.sin(t * 1.7) * .04 : 0, 'YXZ');
+    let cy = 0, cp = .46 + Math.sin(t * .6) * .02; if (mirando) { const l = this.ab.raiz.worldToLocal(M.punto('head', 0, 0, .04)); cy = Math.max(-1, Math.min(1, Math.atan2(l.x, l.z))); cp = Math.max(.05, Math.min(.62, Math.atan2(1.15 - l.y, Math.hypot(l.x, l.z)) * .75)); if (Math.hypot(l.x, l.z) < .3) cy = 0; } p.cy = hacia(p.cy, cy, 4, dt); p.cp = hacia(p.cp, cp, 4, dt); this.ab.cab.rotation.set(p.cp + (this.hablando > 0 ? Math.sin(t * 9) * .018 : 0), p.cy, this.alegria > .5 ? Math.sin(t * 1.7) * .04 : 0, 'YXZ'); if (!this.ab3) this.rostro.actualizar(dt, this.hablando > .25 && $('d-quien').textContent === 'Abuela');
     this.alegria = hacia(this.alegria, Math.max(this.meta, /^[jp]-/.test(this.paso) ? 1 : 0), this.paso === 'fiesta' ? .9 : 1.4, dt);
     M.alegria = Math.min(1, .28 + this.alegria * .8 + (mirando ? .18 : 0) + (M.mastica > 0 ? .4 : 0)); M.jadeo = hacia(M.jadeo, (this.alegria > .5 || M.vel > 1.4) && !M.llevando && M.mastica < 0 && M.N < .3 && M.ladrido > .5 ? 1 : 0, 3, dt);
     const br = this.cap2 && this.paso.startsWith('j-') && this.cap2.d(this.cap2.b.pos) < 3 && M.N < .3 ? this.cap2.b.p : null;
@@ -85,7 +86,7 @@ export class Historia {
   titulo(n, t) { const e = $('capitulo'); e.firstElementChild.textContent = n; e.lastChild.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 3600); }
   get enParque() { return !!this.cap3 && this.paso.startsWith('p-'); }
   // retomar directamente en el jardín
-  salta(final, solo) { const M = this.milo; this.alegria = this.meta = 1; this.trucos = { 'Sentarse y mirar': 2, Rastrear: 2 }; this.cara('ojo_feliz', 'boca_feliz'); this.ab.tel.visible = false; this.brillo.intensity = 0; this.mundo.correa.visible = false; this.gesto(false); this.atiende = true; this.mundo.abre = true; this.mundo.abierta = .99; if (solo) return; M.pos.set(1.7, 0, 3.3); M.rumbo = 0; this.capitulo(); if (final) this.cap2.alFinal(); }
+  salta(final, solo) { const M = this.milo; this.alegria = this.meta = 1; this.trucos = { 'Sentarse y mirar': 2, Rastrear: 2 }; this.cara('feliz'); this.ab.tel.scale.setScalar(.001); this.brillo.intensity = 0; this.mundo.correa.visible = false; this.gesto(false); this.atiende = true; this.mundo.abre = true; this.mundo.abierta = .99; if (solo) return; M.pos.set(1.7, 0, 3.3); M.rumbo = 0; this.capitulo(); if (final) this.cap2.alFinal(); }
   // galletas: contar, guardar y premiar
   gana(g) { g.visible = false; this.halladas.add(g.userData.id); this.come(); this.son.clic(1); this.cuenta(); const e = $('galletas'); e.classList.remove('nuevo'); void e.offsetWidth; e.classList.add('nuevo'); this.alGuardar?.(); if (this.nGalletas === 10) this.premioFinal(); else if (this.nGalletas === 5 && !this.enParque) this.di('¿Quién se comió las galletas de la visita?', 3); }
   cuenta() { this.nGalletas = [...this.halladas].filter(i => (i > 9) === !!this.ab3).length; $('n-galletas').textContent = this.nGalletas; }
@@ -104,7 +105,7 @@ export class Historia {
     const M = this.milo, c = this.mundo.correa.position, d = Math.hypot(c.x - M.pos.x, c.z - M.pos.z); if (M.N > .7) { this.olfateado = (this.olfateado || 0) + dt; if (this.olfateado > 1.2 && !this.trucos.Rastrear) this.truco('Rastrear', 1); }
     this.pista(d < 1.15 && M.C < .5 ? 'Está ahí abajo: pasa agachado con [agachar]' : M.N < .4 ? 'Baja el hocico con [abajo] y sigue el rastro rojo' : ''); if (this.recoger()) { this.truco('Rastrear', 2); this.ir('llevar'); this.objetivo('Llévale la correa a la abuela'); this.meta = .34; this.son.capa = 2; M.sacudir(); if (this.control.alternar) this.control.fijo.abajo = 0; }
   }
-  entrega() { const M = this.milo; M.llevando = null; this.mundo.correa.visible = false; this.pista(''); this.objetivo(''); this.ir('fiesta'); this.meta = 1; this.son.capa = 4; this.truco('Sentarse y mirar', 3); this.cara('ojo_feliz', 'boca_feliz'); this.ab.tel.visible = false; this.brillo.intensity = 0; Object.assign(this.quiereP, { b: -.2, a: -1.15, bz: .15, ay: .75 }); setTimeout(() => { if (!this.mano) Object.assign(this.quiereP, { b: 0, a: 0, bz: 0 }); }, 4200); }
+  entrega() { const M = this.milo; M.llevando = null; this.mundo.correa.visible = false; this.pista(''); this.objetivo(''); this.ir('fiesta'); this.meta = 1; this.son.capa = 4; this.truco('Sentarse y mirar', 3); this.cara('feliz'); this.ab.tel.scale.setScalar(.001); this.brillo.intensity = 0; Object.assign(this.quiereP, { b: -.2, a: -1.15, bz: .15, ay: .75 }); setTimeout(() => { if (!this.mano) Object.assign(this.quiereP, { b: 0, a: 0, bz: 0 }); }, 4200); }
   pideP(dt, d, sentado) {
     if (this.finMano && this.t > this.finMano) this.mano = false;
     const M = this.milo, listo = this.trucos['Dar la pata']; if (this.mano && !listo) { Object.assign(this.quiereP, { b: -.12, a: .42, bz: 0 }); if (d < 2) this.pista('Frente a la abuela, dale la pata con [pata]'); else this.pista(''); if (d < 1.75 && this.mirandola() && M.Pt > .85) { this.dp = (this.dp || 0) + dt; if (this.dp > .5) { this.truco('Dar la pata', 1); this.finMano = this.t + 3.2; this.di('¡Qué caballero! Sal tú primero, que yo busco mi sombrero.', 3); this.pista(''); this.come(); Object.assign(this.quiereP, { b: 0, a: 0, bz: 0 }); this.objetivo('Sal por la puerta hacia el jardín'); } } else this.dp = 0; }

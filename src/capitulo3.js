@@ -6,6 +6,8 @@ import { Nino, Pato } from './ninos.js';
 import { Cinta, Cometa, vela, carrete } from './cometa.js';
 import { U } from './mundo.js';
 import { detalla } from './humanos.js';
+import { Cara } from './gente.js';
+import { clone as clona } from '../lib/SkeletonUtils.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, hip = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const ROSA = [1, .45, .55], ORO = [1, .72, .25], AZUL = [.35, .70, 1];
 export class Capitulo3 {
@@ -13,7 +15,7 @@ export class Capitulo3 {
     this.h = his; this.k = parque; this.B = hermano; this.m = his.miloR; this.son = his.son; this.A = new Hermano(this.m, his.mundo, his.son); this.t = 0; this.pz = { cola: 0, vela: 0, carrete: 0 }; this.hecho = {}; this.puede = false; const d = parque.d, e = parque.e;
     const esc = gltf.scene, g = n => esc.getObjectByName(n); this.lu = new Nino(g('lucia'), 'lucia', sombra); this.ma = new Nino(g('mateo'), 'mateo', sombra); this.ninos = [this.lu, this.ma]; for (const n of this.ninos) e.add(n.g); this.sienta(); esc.traverse(o => { if (o.material) o.material.envMapIntensity = .5; });
     // abuela en su banca
-    const ab = this.ab = his.ab.raiz.clone(true); ab.traverse(o => { if (/^(ojo_abierto|boca_seria|a_telefono)/.test(o.name)) o.visible = false; if (/^(ojo_feliz|boca_feliz)/.test(o.name)) o.visible = true; }); this.abC = ab.getObjectByName('a_cabeza'); const b = d.bancas[2]; ab.position.set(b[0] + .06, his.ab.raiz.position.y, b[1]); ab.rotation.set(0, b[2], 0); e.add(ab);
+    const ab = this.ab = clona(his.ab.raiz); ab.traverse(o => { if (o.isBone && o.name === 'a_telefono') o.scale.setScalar(.001); }); this.roAb = new Cara(ab); this.roAb.pone('feliz'); this.abC = ab.getObjectByName('a_cabeza'); const b = d.bancas[2]; ab.position.set(b[0] + .06, his.ab.raiz.position.y, b[1]); ab.rotation.set(0, b[2], 0); e.add(ab);
     // patos
     const [ex, ez] = d.estanque; this.mama = new Pato(g('pata'), 'pata', 1.5); this.mama.nada = true; this.mama.pos.set(ex - 1.75, 0, ez); e.add(this.mama.g); const pat = g('patito'); for (const q of [pat, this.mama.g]) q.traverse(o => { if (o.isMesh && o.material.roughness > .8) detalla(o.material, 'pluma'); }); this.pat = [[6.6, 54.6], [10.4, 55.2], [2.9, 62.2], [9.4, 63.6], [3.6, 54.0]].map(([x, z], i) => { const p = new Pato(i ? pat.clone(true) : pat, 'patito'); p.pos.set(x, 0, z); p.casa = V(x, 0, z); e.add(p.g); return p; }); this.orilla = V(ex - 3.05, 0, ez);
     // pedazos de la cometa
@@ -83,7 +85,7 @@ export class Capitulo3 {
   actualizar(dt, t) {
     this.t += dt; const h = this.h, k = this.k, T = this.t, a = this.yo, o = this.otro, m = this.m, b = this.B, c = h.control; for (let i = (this.lu_ || []).length - 1; i >= 0; i--) if (this.lu_[i][0] < t) { const f = this.lu_[i][1]; this.lu_.splice(i, 1); f(); }
     const pt = a.quiere.pata || this.modo === 'monta' && c.post.pata, toca = pt && !this.pt_; this.pt_ = pt; k.fuerza += ((this.fv ?? .35) - k.fuerza) * dt; if (h.paso !== 'p-vuelo') k.viento += Math.sin(t * .1) * .05 * dt; this.arcos(dt); this.compa(dt); this.patos(dt, t); this.bola(); for (const n of this.ninos) n.actualizar(dt, k.alt); if (this.cinta.e.visible) this.cinta.actualizar(dt, t, this.rama, Math.sin(k.viento), Math.cos(k.viento), k.fuerza * .8);
-    { const l = this.ab.worldToLocal(this.v_.copy(a.pos).setY(.3)), g = hip(a.pos, this.ab.position) < 7 && l.z > .1 ? clamp(Math.atan2(l.x, l.z), -1, 1) : Math.sin(t * .3) * .5; this.gAb = (this.gAb || 0) + (g - (this.gAb || 0)) * dt * 3; this.abC.rotation.set(.22 + (h.hablando > 0 && this.quien === 'Abuela' ? Math.sin(t * 9) * .02 : 0), this.gAb, 0, 'YXZ'); }
+    { const l = this.ab.worldToLocal(this.v_.copy(a.pos).setY(.3)), g = hip(a.pos, this.ab.position) < 7 && l.z > .1 ? clamp(Math.atan2(l.x, l.z), -1, 1) : Math.sin(t * .3) * .5; this.gAb = (this.gAb || 0) + (g - (this.gAb || 0)) * dt * 3; this.abC.rotation.set(.22 + (h.hablando > 0 && this.quien === 'Abuela' ? Math.sin(t * 9) * .02 : 0), this.gAb, 0, 'YXZ'); this.roAb.actualizar(dt, h.hablando > .25 && this.quien === 'Abuela'); }
     if (h.hablando > 0) { const q = this.quien = $('d-quien').textContent; if (q === 'Lucía') this.lu.habla = .1; if (q === 'Mateo') this.ma.habla = .1; }
     o.alegria = Math.min(1, (o.alegria || 0) + dt); o.jadeo += ((o.vel > 1.2 ? 1 : 0) - o.jadeo) * dt * 2; if (o.llevando !== 'pelota') o.mastica = Math.min(o.mastica, .95);
     if (this.modo === 'desliza') this.desliza(dt);
