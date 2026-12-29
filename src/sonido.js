@@ -66,6 +66,7 @@ export class Sonido {
   }
   curva(k) { const n = 512, a = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; a[i] = Math.tanh(x * k) / Math.tanh(k); } return a; }
   estornudo() { if (!this.listo) return; const t = this.ctx.currentTime; this.soplo(t, .22, 'bandpass', 1900, .8, this.env(t, .16, .10, .05)); this.soplo(t + .24, .16, 'highpass', 1500, .5, this.env(t + .24, .004, .55, .13)); const o = this.osc('sawtooth', 620, t + .24, .16, this.env(t + .24, .005, .14, .12)); o.frequency.exponentialRampToValueAtTime(260, t + .38); }
+  suspiro() { if (!this.listo) return; const t = this.ctx.currentTime; this.soplo(t, .5, 'bandpass', 700, .8, this.env(t, .22, .10, .25)); this.soplo(t + .5, 1.1, 'bandpass', 420, .7, this.env(t + .5, .12, .16, .9)); }
   hipo() { if (!this.listo) return; const t = this.ctx.currentTime, o = this.osc('triangle', 380, t, .12, this.env(t, .006, .30, .08)); o.frequency.exponentialRampToValueAtTime(920, t + .08); }
   aullido() { if (!this.listo) return; const t = this.ctx.currentTime, g = this.env(t, .15, .16, 1.0), o = this.osc('sawtooth', 380, t, 1.2, g); o.frequency.linearRampToValueAtTime(690, t + .4); o.frequency.linearRampToValueAtTime(610, t + .7); o.frequency.linearRampToValueAtTime(330, t + 1.15); }
   sorpresa() { if (!this.listo) return; for (const [d, k] of [[0, 1], [60, 1.5], [110, 1.75]]) setTimeout(() => this.voz(4, k), d); this.brote(); this.exito(); }
