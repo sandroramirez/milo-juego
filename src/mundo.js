@@ -29,6 +29,7 @@ export class Mundo {
     this.g.traverse(o => { if (o.isMesh && this.dentroDe(o, 'casa')) this.hornear(o, tex.luza); });
     detallaTodo(this.g.getObjectByName('abuela'));
     this.exterior(tex); this.puerta_(tex); this.guirnalda(); this.objetos();
+    this.fondo = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.3), new THREE.MeshBasicMaterial({ color: 0x4a2c1a, side: THREE.DoubleSide })); this.fondo.position.set((this.d.puerta[0] + this.d.puerta[1]) / 2, 1.1, 2.44); this.fondo.visible = false; this.e.add(this.fondo);
     this.motas(); this.solos = [this.plato_, this.correa, this.pMotas, this.cable_, ...this.bombillas, this.halos_, this.ventana_];
   }
   dentroDe(o, n) { for (; o; o = o.parent) if (o.name === n) return true; return false; }
@@ -76,7 +77,7 @@ export class Mundo {
     return out;
   }
   // cambia de lugar: casa y jardín, o parque
-  zona(parque) { this.antes ||= { cajas: this.cajas, galletas: this.galletas }; this.parque = parque; this.cajas = parque ? parque.cajas : this.antes.cajas; this.galletas = parque ? parque.galletas : this.antes.galletas; const v = !parque; this.g.visible = this.puerta.visible = v; if (this.jardin) this.jardin.e.visible = v; for (const o of this.solos) o.visible = v; if (parque) { parque.e.visible = true; } }
+  zona(parque) { this.antes ||= { cajas: this.cajas, galletas: this.galletas }; this.parque = parque; this.cajas = parque ? parque.cajas : this.antes.cajas; this.galletas = parque ? parque.galletas : this.antes.galletas; const v = !parque; this.g.visible = this.puerta.visible = v; this.fondo.visible = false; if (this.jardin) this.jardin.e.visible = v; for (const o of this.solos) o.visible = v; if (parque) { parque.e.visible = true; } }
   tapa(p) { if (this.parque) { const P = this.parque, s = P.d.sala; if (p.y < P.alt(p.x, p.z) + .09 || p.x < s[0] + .1 || p.x > s[1] - .1 || p.z < s[2] + .1 || p.z > s[3] - .1) return true; for (const c of this.cajas) { if (c.fuera || c.w < .3 && !c.r || c.r && c.r < .2) continue; const y = p.y - P.alt(c.x, c.z); if (y > (c.low || 0) - .03 && y < c.h + .04 && (c.r ? Math.hypot(p.x - c.x, p.z - c.z) < c.r + .05 : Math.abs(p.x - c.x) < c.w / 2 + .05 && Math.abs(p.z - c.z) < c.d / 2 + .05)) return true; } return false; } const [x0, x1, z0, z1] = this.d.sala, [a, b, h] = this.d.puerta, J = this.jardin?.d.sala, enP = this.cPuerta.fuera && p.x > a + .08 && p.x < b - .08 && p.y < h - .05; if (p.y < .05) return true; if (p.z < z1 - .06 || !J) { if (p.y > 2.5 || p.x < x0 + .06 || p.x > x1 - .06 || p.z < z0 + .06 || p.z > z1 - .06) return true; } else if (p.z < J[2] + .12) { if (!enP) return true; } else if (p.x < J[0] + .1 || p.x > J[1] - .1 || p.z > J[3] - .1) return true; for (const c of this.cajas) { if (c.fuera || c.w < .2 && !c.r || c.r && c.r < .1) continue; const m = .05; if (p.y > (c.low || 0) - .03 && p.y < c.h + .04 && Math.abs(p.x - c.x) < c.w / 2 + m && Math.abs(p.z - c.z) < c.d / 2 + m) return true; } return false; }
   actualizar(dt, t, milo, son) {
     if (this.abre && !this.parque) { this.abierta = Math.min(1, this.abierta + dt * .55); const k = this.abierta; this.puerta.rotation.y = -1.85 * (1 - Math.pow(1 - k, 3)); if (k > .35 && this.jardin) this.cPuerta.fuera = true; }

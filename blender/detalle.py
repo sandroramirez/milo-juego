@@ -29,7 +29,7 @@ def pliegues(P,L,j):
 def peine(N,P,E):
     """hacia dónde está peinado el pelo; igual que en src/pelaje.js"""
     st=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1));z=P[:,2]
-    d=np.stack([np.zeros(len(P)),-1.+.9*st(.10*E,.05*E,z),-.55-.6*st(.12*E,.05*E,z)],1);h=P[:,1]>(.40 if E>1 else .255);d[h]=(0,-1,.25);d-=N*(d*N).sum(1)[:,None];return d/(np.linalg.norm(d,axis=1)[:,None]+1e-6)
+    d=np.stack([np.zeros(len(P)),-1.+1.7*st(.10*E,.05*E,z),-.55-.6*st(.12*E,.05*E,z)],1);h=P[:,1]>(.40 if E>1 else .255);d[h]=(0,-1,.25);d-=N*(d*N).sum(1)[:,None];return d/(np.linalg.norm(d,axis=1)[:,None]+1e-6)
 class D: ruido=staticmethod(ruido);granos=staticmethod(granos);pliegues=staticmethod(pliegues)
 def rasteriza(V,Nv,F,UV,R,Ao=None):
     """posición, normal y tangentes de cada punto de la textura"""

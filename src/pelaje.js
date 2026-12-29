@@ -4,11 +4,11 @@ const comun = E => /* glsl */`
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 float ruido(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}
-vec3 peine(vec3 n,vec3 p){vec3 d=vec3(0.,-.55-.6*smoothstep(${(.12*E).toFixed(4)},${(.05*E).toFixed(4)},p.y),-1.+.9*smoothstep(${(.10*E).toFixed(4)},${(.05*E).toFixed(4)},p.y));if(p.z>${(E > 1 ? .40 : .255).toFixed(3)})d=vec3(0.,.25,-1.);d-=n*dot(d,n);return normalize(d+1e-4);}`;
+vec3 peine(vec3 n,vec3 p){vec3 d=vec3(0.,-.55-.6*smoothstep(${(.12*E).toFixed(4)},${(.05*E).toFixed(4)},p.y),-1.+1.7*smoothstep(${(.10*E).toFixed(4)},${(.05*E).toFixed(4)},p.y));if(p.z>${(E > 1 ? .40 : .255).toFixed(3)})d=vec3(0.,.25,-1.);d-=n*dot(d,n);return normalize(d+1e-4);}`;
 // brillo de pelo corto: el reflejo se estira a lo largo de cada hebra, como en un perro recién cepillado
 const BRILLO = `#if NUM_DIR_LIGHTS > 0
-{vec3 L=directionalLights[0].direction,V=normalize(vViewPosition),n0=normalize(vNormal),T=normalize(vPeine-n0*dot(vPeine,n0)+normal*.0);T=normalize(T+(normal-n0)*.55);vec3 H=normalize(L+V);float a=dot(normalize(T+n0*.10),H),b=dot(normalize(T-n0*.16),H),lz=clamp(dot(reflectedLight.directDiffuse,vec3(.333))/(dot(diffuseColor.rgb,vec3(.333))*dot(directionalLights[0].color,vec3(.333))*.318+1e-4),0.,1.);float s1=pow(max(1.-a*a,0.),70.),s2=pow(max(1.-b*b,0.),16.);
-outgoingLight+=directionalLights[0].color*lz*vPelo*(s1*(diffuseColor.rgb*2.+.02)*.55+s2*(diffuseColor.rgb*2.+.003)*.17);float bo=pow(1.-max(dot(V,n0),0.),3.5);outgoingLight+=(diffuseColor.rgb*.9+.012)*hemisphereLights[0].skyColor*bo*.8*vPelo;}
+{vec3 L=directionalLights[0].direction,V=normalize(vViewPosition),n0=normalize(vNormal),T0=vPeine,T=normalize(vPeine-n0*dot(vPeine,n0)+normal*.0);T=normalize(T+(normal-n0)*.55);vec3 H=normalize(L+V);float a=dot(normalize(T+n0*.10),H),b=dot(normalize(T-n0*.16),H),lz=clamp(dot(reflectedLight.directDiffuse,vec3(.333))/(dot(diffuseColor.rgb,vec3(.333))*dot(directionalLights[0].color,vec3(.333))*.318+1e-4),0.,1.);float s1=pow(max(1.-a*a,0.),70.),s2=pow(max(1.-b*b,0.),16.);
+outgoingLight+=directionalLights[0].color*lz*vPelo*smoothstep(.72,.97,length(T0))*(s1*(diffuseColor.rgb*2.+.02)*.55+s2*(diffuseColor.rgb*2.+.003)*.10);float bo=pow(1.-max(dot(V,n0),0.),3.5);outgoingLight+=(diffuseColor.rgb*.9+.012)*hemisphereLights[0].skyColor*bo*.5*vPelo;}
 #endif
 `;
 export function vestir(raiz, { capas = 10, largo = .0042, escala = 1 } = {}) {
@@ -16,12 +16,12 @@ export function vestir(raiz, { capas = 10, largo = .0042, escala = 1 } = {}) {
   const nuevas = [], mats = [];
   raiz.traverse(o => {
     if (!o.isSkinnedMesh) return; const m = o.material;
-    m.vertexColors = true; o.receiveShadow = true; m.envMapIntensity = .85; if (m.map) m.map.anisotropy = 8;
+    m.vertexColors = true; o.receiveShadow = true; m.envMapIntensity = .60; if (m.map) m.map.anisotropy = 8;
     if (m.name === 'ojo') { const e = o.material = new THREE.MeshPhysicalMaterial({ map: m.map, roughness: .08, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.5 });
       e.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=1.25;').replace('#include <opaque_fragment>', `vec3 rv=reflect(-normalize(vViewPosition),normalize(vNormal));outgoingLight+=vec3(1.,.96,.9)*(1.2*smoothstep(.950,.970,dot(rv,normalize(vec3(-.42,.68,.60))))+.28*smoothstep(.972,.985,dot(rv,normalize(vec3(.50,-.25,.83)))));\n#include <opaque_fragment>`); }; return; }
     if (m.name === 'humedo') { m.roughness = .25; return; } if (m.name === 'unas') { m.roughness = .28; return; } if (m.name === 'bigote') { o.castShadow = o.receiveShadow = false; return; }
     if (!/^pelaje/.test(m.name)) return; const pelo = !/^mandib/.test(o.name);
-    const base = m.clone(); base.roughness = .50; base.normalScale.multiplyScalar(.85); o.material = base; base.onBeforeCompile = s => {
+    const base = m.clone(); base.roughness = .56; base.normalScale.multiplyScalar(.85); o.material = base; base.onBeforeCompile = s => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPeine;varying float vPelo;' + COMUN).replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\nvec3 pn=peine(normalize(normal),position);\n#ifdef USE_SKINNING\npn=(skinMatrix*vec4(pn,0.)).xyz;\n#endif\nvPeine=normalMatrix*pn;vPelo=color.a;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPeine;varying float vPelo;')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(.26,roughnessFactor,vPelo);').replace('#include <opaque_fragment>', BRILLO + '#include <opaque_fragment>');

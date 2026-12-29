@@ -1,6 +1,7 @@
 // El jardín: pasto que se aparta, hojas, flores que crecen, fuente, sábanas al viento y objetos del capítulo 2.
 import * as THREE from 'three';
 import { U, lucesDeBlender } from './mundo.js';
+import { detalla } from './humanos.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t;
 export const SOL = V(-6.6, 5.6, -2.8).normalize();
 let sem = 7; const az = () => { sem = (sem * 16807) % 2147483647; return sem / 2147483647; }, nor = () => (az() + az() + az() - 1.5) / .87;
@@ -95,7 +96,7 @@ export class Jardin {
     // cuerda de tirar
     const c = this.cuerda = new THREE.Group(); for (let h = 0; h < 3; h++) { const p = []; for (let i = 0; i <= 60; i++) { const u = i / 60, a = u * 26 + h * 2.094; p.push(V((u - .5) * .40, Math.cos(a) * .0085, Math.sin(a) * .0085)); } mal(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 110, .0092, 6), S([0x2f7fb0, 0xf1e8d6, 0x2f7fb0][h], .95), [0, 0, 0], [0, 0, 0], c); } for (const s of [-1, 1]) { mal(new THREE.SphereGeometry(.031, 16, 12), S(0x2f7fb0, .95), [s * .20, 0, 0], [0, 0, 0], c); for (let i = 0; i < 9; i++) mal(new THREE.CylinderGeometry(.0032, .0022, .06, 5), S(i % 2 ? 0xf1e8d6 : 0x2f7fb0, 1), [s * .245, Math.cos(i * .7) * .013, Math.sin(i * .7) * .013], [Math.sin(i * .7) * .35, 0, Math.PI / 2 + s * Math.cos(i * .7) * .35], c); } c.visible = false; this.e.add(c);
     // montones para excavar
-    this.montones = this.d.tierras.map(([x, z], i) => { const g = new THREE.SphereGeometry(.27, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const a = Math.sin(p.getX(j) * 31 + i) * Math.cos(p.getZ(j) * 27) * .014; p.setY(j, Math.max(0, p.getY(j) * .36 + (p.getY(j) > .01 ? a : 0))); } g.computeVertexNormals(); const o = new THREE.Mesh(g, S(0x6d4a31, 1)); o.position.set(x, .02, z); o.receiveShadow = true; this.e.add(o); return { o, x, z, k: 0, listo: false, id: 7 + i, que: i ? 'galleta' : 'cuerda' }; });
+    this.montones = this.d.tierras.map(([x, z], i) => { const g = new THREE.SphereGeometry(.27, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const a = Math.sin(p.getX(j) * 31 + i) * Math.cos(p.getZ(j) * 27) * .014; p.setY(j, Math.max(0, p.getY(j) * .36 + (p.getY(j) > .01 ? a : 0))); } g.computeVertexNormals(); const mt = S(0x6d4a31, 1); detalla(mt, 'tierra'); const o = new THREE.Mesh(g, mt); o.position.set(x, .02, z); const ho = new THREE.Mesh(new THREE.CircleGeometry(1, 30), new THREE.MeshBasicMaterial({ color: 0x120a06, transparent: true, opacity: .82, depthWrite: false })); ho.rotation.x = -Math.PI / 2; ho.position.set(x, .055, z); ho.renderOrder = 2; ho.scale.setScalar(.001); this.e.add(ho); o.userData.hoyo = ho; o.receiveShadow = true; this.e.add(o); return { o, x, z, k: 0, listo: false, id: 7 + i, que: i ? 'galleta' : 'cuerda' }; });
     const N = 90, g = new THREE.IcosahedronGeometry(.011, 0); this.terrones = new THREE.InstancedMesh(g, S(0x5e3f29, 1), N); this.terrones.frustumCulled = false; this.tv = Array.from({ length: N }, () => ({ p: V(0, -5, 0), v: V(), r: Math.random() * 6 })); this.it = 0; this._m = new THREE.Matrix4(); this.e.add(this.terrones);
     this.galletas = [[-3.2, 7.35], [5.95, 5.6], [3.45, 11.9]].map(([x, z], i) => { const m = new THREE.Mesh(this.mundo.gGalleta, this.mundo.mGalleta); m.userData.id = 5 + i; m.position.set(x, .03, z); m.rotation.y = az() * 6; m.castShadow = true; this.e.add(m); return m; }); this.mundo.galletas.push(...this.galletas);
   }
@@ -117,7 +118,7 @@ export class Jardin {
     this.mar.forEach((m, i) => { m.o.visible = this.onda > 2 || i < 3; const s = t * .23 + m.f; m.o.position.set(m.x + Math.sin(s * 1.7) * 1.1 + Math.sin(s * 5) * .15, .42 + .22 * Math.sin(s * 3.1) + .06 * Math.sin(t * 7 + i), m.z + Math.cos(s * 1.3) * 1.1); m.o.rotation.y = s * 2; const f = Math.sin(t * 16 + i) * .95; m.A.rotation.z = f; m.B.rotation.z = -f; });
     this.tv.forEach((k, i) => { if (k.p.y > -1) { k.v.y -= 9 * dt; k.p.addScaledVector(k.v, dt); if (k.p.y < .012 && k.v.y < 0) { k.p.y = .012; k.v.set(0, 0, 0); k.v.y = 0; } } this._m.makeRotationY(k.r + k.p.x * 9).setPosition(k.p); this.terrones.setMatrixAt(i, this._m); }); this.terrones.instanceMatrix.needsUpdate = true;
     this.hoja.rotation.y += ((this.abreSalida ? -.95 : 0) - this.hoja.rotation.y) * Math.min(1, dt * 1.5); this.mRayo.uniforms.k.value += ((this.abreSalida ? .75 + .25 * Math.sin(t * 2.5) : 0) - this.mRayo.uniforms.k.value) * Math.min(1, dt * 3);
-    for (const m of this.montones) m.o.scale.set(1 + m.k * .35, 1 - m.k * .82, 1 + m.k * .35);
+    for (const m of this.montones) { m.o.scale.set(1 + m.k * .35, 1 - m.k * .70, 1 + m.k * .35); m.o.userData.hoyo.scale.set(.001 + m.k * .17, .001 + m.k * .13, 1); m.o.userData.hoyo.position.y = .035 + .097 * (1 - m.k * .70); if (m.que === 'cuerda' && !m.listo && m.k > .35) { const c = this.cuerda; c.visible = true; c.position.set(m.x, -.03 + (m.k - .35) * .19, m.z); c.rotation.set(0, .6, .5 - m.k * .3); } }
   }
   calidad(q) { this.mPasto.geometry.instanceCount = Math.round(this.nPasto * q); }
 }

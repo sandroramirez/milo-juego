@@ -160,7 +160,7 @@ def coat(P,N,part,D):
         m=M(hi*(1-ss(.046,.078,z+j*2))*(f>-.26));m=M(hi*(N[:,0]*sg<-.1)*(1-ss(.085,.125,z+j))*(f>-.24)*.9)
         m=M(ss(-.243,-.262,f+j*.7)*(1-ss(.160,.183,z+j))*ss(.095,.12,z)*ss(.004,.012,x)*1.)
         m=M((f<-.27)*(f>-.36)*(N[:,2]<-.3)*.8)
-        dedo=ss(.026,.016,z)*np.where(f>.05,ss(.128,.146,f),ss(-.196,-.178,f)*(f<-.15));m=m*(1-dedo*(.25+.25*n))
+        dedo=ss(.026,.016,z)*np.where(f>.05,ss(.128,.146,f),ss(-.196,-.178,f)*(f<-.15));m=m*(1-dedo*(.12+.20*n))
         d=np.sqrt((x/.0150)**2+((f-.4120)/.0125)**2+((z-.2880)/.0120)**2);nose=(1-ss(1.0,1.10,d))*(z>.2765)*(f>.4035);fur*=1-nose
         pad=(z<.0060)&(N[:,2]<-.35);fur=fur*(1-pad)
         c=np.array((EC[0],EC[1],EC[2]));a=np.array(ED)/np.linalg.norm(ED);q=np.c_[x,f,z]-c;pr=q@a;lat=np.sqrt(np.maximum((q**2).sum(1)-pr**2,0));hueco=(np.sqrt((q**2).sum(1))<ER*1.24)&(pr>0);par=hueco*(1-ss(ER*.98,ER*1.16,lat));fur*=1-par
