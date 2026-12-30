@@ -20,6 +20,7 @@ j.js("B.post({abajo:1});B.ir(.15,.35);0");F('c2');j.js("B.ir(.05,-.75);B.ir(-.55
 j.js("B.post({agachar:1});B.ir(-.8,-1.5,.2);B.post({});B.espera(10);0");print(j.js("B.ir(.1,-.6)"),j.js("B.ir(-.5,.85,.15)"),j.js("B.ir(-.8,.97,.1,0)"));F('c4');E('vuelve')
 j.js("B.post({agachar:1,arriba:1});B.espera(60);B.post({});B.espera(60);0");E('entrega');F('c5');j.js("B.espera(300);0");F('c6');j.js("B.espera(260);0");E('fiesta')
 j.js("B.post({pata:1});B.espera(70);0");F('c7');E('pata');j.js("B.post({});B.espera(120);0")
+j.g.evaluate("()=>__milo.carga()");j.js("B.espera(30);0");print('correa guardada con el jardín cargado:',not j.js("__milo.mundo.correa.visible"))
 print(j.js("B.ir(-.4,.4)"),j.js("B.ir(.4,1.9)"),j.js("B.ir(1.6,1.6)"));F('c8');print(j.js("B.ir(1.7,3.3)"));E('jardin');F('c9')
 print(j.err[1:8]);j.fin()
 os.system('cd /tmp && ffmpeg -v error -y '+' '.join(f'-i {i}.png' for i in fotos)+(' -filter_complex "'+''.join(f'[{i}]' for i in range(10))+'hstack=10" c.png' if TAC else ' -filter_complex "[0][1]hstack[a];[2][3]hstack[b];[4][5]hstack[c];[6][7]hstack[d];[8][9]hstack[e];[a][b][c][d][e]vstack=5" c.png'))
