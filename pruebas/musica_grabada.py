@@ -9,6 +9,11 @@ for c in (1,2,3,5):E(f"{S}.capa={c};0");g.wait_for_timeout(4500);print('capa',c,
 for fu in (0,1):
     E(f"{S}.fuera={fu};0")
     for q in ('false','true'):print('pasos fuera',fu,'hermano',q,j.g.evaluate(f"async()=>{{const r=mide('fx',2);for(let i=0;i<14;i++)setTimeout(()=>{S}.pata(1,null,{q}),i*130);return r}}"))
-E(f"{S}.tema='jardin';0");g.wait_for_timeout(5000);print('jardín',est(),j.g.evaluate("mide('mus',4)"));E(f"{S}.tema='casa';0");g.wait_for_timeout(3000);print('casa otra vez',est());print([e for e in j.err if 'ERR_F' not in e]);j.fin()
+abiertas=lambda:E(f"Object.keys({S}.abierto).filter(k=>Array.isArray({S}.abierto[k])).join()")
+for n,(tema,pista) in {'jardin':('jardin',''),'parque':('parque',''),'fiesta':('jardin','fiesta'),'abuela':('casa','abuela'),'casa':('casa','')}.items():
+    E(f"{S}.tema='{tema}';{S}.pista='{pista}';{S}.capa=1;0");g.wait_for_timeout(5000);print(n,est(),'abiertas',abiertas(),j.g.evaluate("mide('mus',4)"),end=' ')
+    E(f"{S}.capa=5;0");g.wait_for_timeout(3500);print('capa 5',j.g.evaluate("mide('mus',5)"),'tono',E(f"{S}.tono()"))
+E(f"{S}.tema='jardin';{S}.pista='fiesta';0");g.wait_for_timeout(4000);d=E(f"{S}.cumple(.5)");g.wait_for_timeout(1500);print('mientras cantan',j.g.evaluate("mide('mus',3)"));g.wait_for_timeout(int(d*1000)-3000);print('después',j.g.evaluate("mide('mus',3)"))
+print([e for e in j.err if 'ERR_F' not in e]);j.fin()
 # respaldo: sin los archivos vuelve la canción generada
-j=J(400,300);g=j.g;g.route('**/*.mp3',lambda r:r.abort());g.reload();g.wait_for_selector('#jugar:not([hidden])',timeout=120000);g.click('#jugar');g.wait_for_timeout(5000);print('sin archivos',j.js("(()=>{const s=__milo.his.son;return [s.abierto.casa,!!s.pisadas,(s.fila||[]).length]})()"));j.fin()
+j=J(400,300);g=j.g;g.route('**/*.mp3',lambda r:r.abort());g.reload();g.wait_for_selector('#jugar:not([hidden])',timeout=120000);g.click('#jugar');g.wait_for_timeout(6000);print('sin archivos',j.js("(()=>{const s=__milo.his.son;return [s.abierto.casa,!!s.pisadas,(s.fila||[]).length]})()"));j.fin()

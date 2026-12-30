@@ -8,7 +8,11 @@ const PARTE_B = {
   parque: { ac: ac('Am F C G Am F Dm G'), mel: [[9, 0, 12, 9, 0, 16, 0, 12], [9, 0, 5, 0, 12, 0, 9, 0], [7, 0, 12, 0, 16, 0, 12, 0], [14, 0, 11, 0, 7, 0, 0, 0], [12, 16, 0, 9, 0, 12, 0, 16], [17, 0, 12, 0, 9, 0, 12, 0], [14, 0, 9, 0, 17, 0, 14, 0], [11, 0, 14, 0, 7, 0, 11, 0]] }
 };
 // música grabada: cada pista va en capas que suenan a la vez; v dice cuánto se oye cada una según la alegría. a y b: tramo que se repite sin corte
-const PISTAS = { casa: { f: ['musica_casa_guitarra.mp3', 'musica_casa_arpa.mp3'], a: .55, b: 118.10102, ini: .5, v: c => c < 1 ? [.28, 0] : c < 2 ? [.60, .20] : c < 3 ? [.60, .40] : [.60, .60] } };
+const CRECE = c => c < 1 ? [.34, .10] : c < 2 ? [.60, .36] : c < 3 ? [.60, .48] : [.60, .60], CASA = c => c < 1 ? [.28, 0] : c < 2 ? [.60, .20] : c < 3 ? [.60, .40] : [.60, .60], DOS = n => [`musica_${n}_guitarra.mp3`, `musica_${n}_arpa.mp3`];
+// cada zona con su pieza: archivos, vuelta sin corte (a-b), nota base y qué capas suenan según avanza la historia
+const PISTAS = {
+  casa: { f: DOS('casa'), a: .55, b: 118.10102, tono: 392, v: CASA, luego: 'jardin' }, jardin: { f: DOS('jardin'), a: .55, b: 86.264286, tono: 293.7, v: CRECE, luego: 'parque' }, parque: { f: DOS('parque'), a: .55, b: 55.934615, tono: 261.6, v: CRECE },
+  fiesta: { f: DOS('fiesta'), a: .55, b: 60.55, tono: 392, v: c => c < 1 ? [0, 0] : CRECE(c), luego: 'abuela' }, abuela: { f: ['musica_abuela_guitarra.mp3'], a: .55, b: 97.847297, tono: 293.7, v: c => [c < 1 ? 0 : .66] } };
 export class Sonido {
   constructor() { this.vol = .8; this.capa = 0; this.listo = false; this.tema = 'casa'; this.fuera = 0; }
   iniciar() {
@@ -73,11 +77,12 @@ export class Sonido {
   aullido() { if (!this.listo) return; const t = this.ctx.currentTime, g = this.env(t, .15, .16, 1.0), o = this.osc('sawtooth', 380, t, 1.2, g); o.frequency.linearRampToValueAtTime(690, t + .4); o.frequency.linearRampToValueAtTime(610, t + .7); o.frequency.linearRampToValueAtTime(330, t + 1.15); }
   sorpresa() { if (!this.listo) return; for (const [d, k] of [[0, 1], [60, 1.5], [110, 1.75]]) setTimeout(() => this.voz(4, k), d); this.brote(); this.exito(); }
   // Feliz cumpleaños (melodía de 1893): [semitonos desde sol, pulsos]; devuelve cuánto dura
-  cumple(f = 1) { if (!this.listo) return 13; const s = .46, M = [[0, .75], [0, .25], [2, 1], [0, 1], [5, 1], [4, 2], [0, .75], [0, .25], [2, 1], [0, 1], [7, 1], [5, 2], [0, .75], [0, .25], [12, 1], [9, 1], [5, 1], [4, 1], [2, 1], [10, .75], [10, .25], [9, 1], [5, 1], [7, 1], [5, 2.5]], A = [[1, 0], [4, 7], [7, 7], [10, 0], [13, 0], [16, 5], [19, 0], [21, 7], [22, 0]]; let t = this.ctx.currentTime + .1, t0 = t; for (const [n, d] of M) { const q = 392 * Math.pow(2, n / 12); this.marimba(q, t, .30 * f, this.fx); this.nota(q / 2, t, .16 * f); t += d * s; } for (const [p, n] of A) for (const [i, k] of [0, 9, 12].entries()) { const b = (n === 0 ? [174.6, 220, 261.6] : n === 7 ? [130.8, 233.1, 329.6] : [116.5, 233.1, 293.7])[i]; void k; this.nota(b, t0 + (p + i * .5) * s, .12 * f); } return t - t0; }
+  cumple(f = 1) { if (!this.listo) return 13; const s = .46, M = [[0, .75], [0, .25], [2, 1], [0, 1], [5, 1], [4, 2], [0, .75], [0, .25], [2, 1], [0, 1], [7, 1], [5, 2], [0, .75], [0, .25], [12, 1], [9, 1], [5, 1], [4, 1], [2, 1], [10, .75], [10, .25], [9, 1], [5, 1], [7, 1], [5, 2.5]], A = [[1, 0], [4, 7], [7, 7], [10, 0], [13, 0], [16, 5], [19, 0], [21, 7], [22, 0]]; let t = this.ctx.currentTime + .1, t0 = t; for (const [n, d] of M) { const q = 392 * Math.pow(2, n / 12); this.marimba(q, t, .30 * f, this.fx); this.nota(q / 2, t, .16 * f); t += d * s; } this.aparta(t - t0 + .2, 0, true); for (const [p, n] of A) for (const [i, k] of [0, 9, 12].entries()) { const b = (n === 0 ? [174.6, 220, 261.6] : n === 7 ? [130.8, 233.1, 329.6] : [116.5, 233.1, 293.7])[i]; void k; this.nota(b, t0 + (p + i * .5) * s, .12 * f); } return t - t0; }
   // baja la música y el ambiente mientras pasa algo importante
-  aparta(seg, nivel) { const t = this.ctx.currentTime; if (t + seg < (this.apartado || 0)) return; this.apartado = t + seg; for (const b of [this.mus, this.ambi]) { b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(nivel, t, .05); b.gain.setTargetAtTime(1, t + seg, .28); } }
+  aparta(seg, nivel, solo) { const t = this.ctx.currentTime; if (t + seg < (this.apartado || 0)) return; this.apartado = t + seg; for (const b of solo ? [this.mus] : [this.mus, this.ambi]) { b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(nivel, t, .05); b.gain.setTargetAtTime(1, t + seg, .28); } }
   clic(n = 0) { if (!this.listo) return; const t = this.ctx.currentTime; for (const d of [0, .055]) { this.soplo(t + d, .02, 'bandpass', 3300 + n * 500, 3, this.env(t + d, .001, .8, .016)); this.osc('sine', 1900 + n * 330, t + d, .04, this.env(t + d, .001, .22, .03)); } if (n) this.nota(this.tono() * 2 * Math.pow(2, [0, 4, 7, 9, 12, 16][Math.min(5, n)] / 12), t + .05, .16); }
-  tono() { return { casa: 392, jardin: 293.7, parque: 261.6 }[this.tema]; } // nota base de cada zona
+  get pieza() { return this.pista || this.tema; } // la fiesta y la falda tienen música propia dentro de su zona
+  tono() { return PISTAS[this.pieza].tono; } // nota base de cada zona
   pata(v, pos, grande) { this.pisadas ? this.pisada(v, pos, grande) : this.pataGenerada(v, pos, grande); }
   // patitas grabadas: seis en piso duro y seis en pasto, nunca la misma dos veces seguidas
   pisada(v, pos, grande) { if (!this.listo) return; const c = this.ctx, t = c.currentTime, i = this.ip = ((this.ip || 0) + 1 + (Math.random() * 5 | 0)) % 6, f = this.fuera > .5, s = c.createBufferSource(), g = c.createGain(); s.buffer = this.pisadas; s.playbackRate.value = (grande ? .70 : 1) * (.93 + Math.random() * .14); g.gain.value = (f ? .42 : .36) * (.55 + Math.min(1.6, v) * .45) * (grande ? 1.7 : 1) * (.8 + Math.random() * .4); s.connect(g).connect(pos ? this.lugar(pos) : this.fx); s.start(t, .24 + i * .25 + (f ? 1.5 : 0), .235); }
@@ -96,14 +101,24 @@ export class Sonido {
     const s = c.createBufferSource(); s.buffer = this.cuerdas[k]; const g = c.createGain(); g.gain.value = p * 2; s.connect(g).connect(dest); s.start(t);
   }
   exito() { if (!this.listo) return; const t = this.ctx.currentTime; this.aparta(.9, .55); const b = this.tono(); [0, 4, 7, 12, 16].forEach((n, i) => { const f = b * Math.pow(2, n / 12); this.nota(f, t + i * .075, .34); this.osc('sine', f * 2, t + i * .075, .4, this.env(t + i * .075, .004, .05, .3)); }); }
-  // --- grabaciones: se bajan al terminar de cargar la casa y se abren con el primer toque
-  baja(base = 'assets/') { const pide = f => fetch(base + f).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.arrayBuffer(); }); this.bajado = { pasos: pide('pasos.mp3') }; for (const [k, q] of Object.entries(PISTAS)) this.bajado[k] = Promise.all(q.f.map(pide)); for (const p of Object.values(this.bajado)) p.catch(() => { }); if (this.listo) this.abre(); }
-  abre() { if (!this.bajado || this.abierto) return; this.abierto = {}; const d = b => new Promise((si, no) => this.ctx.decodeAudioData(b, si, no)); this.bajado.pasos.then(d).then(b => this.pisadas = b).catch(() => { }); for (const k in PISTAS) this.bajado[k].then(l => Promise.all(l.map(d))).then(b => this.abierto[k] = b).catch(e => { console.warn('sin música grabada', e); this.abierto[k] = 'falla'; }); }
+  // --- grabaciones: la casa se baja al terminar de cargar; las demás, mientras suena la anterior
+  baja(base = 'assets/') { this.base = base; this.bajado = {}; this.pasos = this.pide(['pasos.mp3']); this.pasos.catch(() => { }); this.trae(this.pieza); if (this.listo) this.abre(); }
+  pide(l) { return Promise.all(l.map(f => fetch(this.base + f).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.arrayBuffer(); }))); }
+  trae(k) { const p = this.bajado[k] ||= this.pide(PISTAS[k].f); p.catch(() => { }); return p; }
+  lee(l) { return Promise.all(l.map(b => new Promise((si, no) => this.ctx.decodeAudioData(b, si, no)))); }
+  abre(k) {
+    if (!this.bajado) return; if (!this.abierto) { this.abierto = {}; this.pasos.then(l => this.lee(l)).then(l => this.pisadas = l[0]).catch(() => { }); } if (!k || this.abierto[k]) return;
+    this.abierto[k] = 'viene'; this.pedida = this.ctx.currentTime; for (const o in this.abierto) if (o !== k && o !== this.gira?.k && Array.isArray(this.abierto[o])) delete this.abierto[o]; // una canción abierta ocupa mucho: solo quedan la que suena y la que entra
+    this.trae(k).then(l => this.lee(l)).then(b => this.abierto[k] = b).catch(e => { console.warn('sin música grabada', e); this.abierto[k] = 'falla'; }).finally(() => delete this.bajado[k]);
+  }
   // devuelve true si la zona tiene música grabada (o está por llegar); si no, sigue la canción generada
   grabada() {
-    const c = this.ctx, q = this.bajado && PISTAS[this.tema], b = q && this.abierto?.[this.tema], t = c.currentTime; if (this.gira && this.gira.k !== this.tema) { for (const [s, g] of this.gira.l) { g.gain.setTargetAtTime(0, t, .4); s.stop(t + 2.5); } this.gira = null; }
-    if (!q || b === 'falla') return false; if (this.fila?.length) { for (const e of this.fila) { e.g.gain.cancelScheduledValues(t); e.g.gain.setTargetAtTime(0, t, .3); e.o.stop(t + 2); } this.fila = []; } if (!b || c.state !== 'running') return true;
-    if (!this.gira) { const l = b.map(x => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = x; s.loop = true; s.loopStart = q.a; s.loopEnd = q.b; g.gain.value = 0; s.connect(g).connect(this.mus); s.start(t + .1, q.ini); return [s, g]; }); this.gira = { k: this.tema, l }; }
+    if (!this.bajado) return false; const c = this.ctx, k = this.pieza, q = PISTAS[k], t = c.currentTime; this.abre(k); const b = this.abierto[k];
+    if (this.gira && this.gira.k !== k) { for (const [s, g] of this.gira.l) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .4); s.stop(t + 2.5); } this.gira = null; }
+    if (b === 'falla') return false; if (b === 'viene') return t - this.pedida < 4; // si tarda, mientras tanto toca la generada
+    if (this.fila?.length) { for (const e of this.fila) { e.g.gain.cancelScheduledValues(t); e.g.gain.setTargetAtTime(0, t, .3); e.o.stop(t + 2); } this.fila = []; } if (c.state !== 'running') return true;
+    if (!this.gira) { const l = b.map(x => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = x; s.loop = true; s.loopStart = q.a; s.loopEnd = q.b; g.gain.value = 0; s.connect(g).connect(this.mus); s.start(t + .1, .5); return [s, g]; }); this.gira = { k, l, t }; }
+    if (t - this.gira.t > 8 && !this.gira.sig) { this.gira.sig = 1; const n = this.luego || q.luego; if (n && !this.abierto[n]) this.trae(n); }
     if (this.gira.capa !== this.capa) { q.v(this.capa).forEach((v, i) => this.gira.l[i][1].gain.setTargetAtTime(v, t, this.gira.capa === undefined ? .5 : 1.1)); this.gira.capa = this.capa; } return true;
   }
   // La música se prepara por adelantado en trozos de cuatro compases: si el juego se atrasa un momento, la canción sigue sonando.
