@@ -81,6 +81,7 @@ Las teclas se cambian en la pausa (Esc).
 - `blender/`: `milo.blend`, `hermano.blend`, `casa.blend`, `jardin.blend` y los programas que los generan.
 - `lib/`: Three.js 0.187.0 (licencia MIT).
 - `assets/musica_*.mp3`: cinco piezas propias (la de la fiesta parte de la melodía tradicional de cumpleaños, de 1893) tocadas con muestras CC0 de VSCO 2 Community Edition (Versilian Studios) y la guitarra española de FreePats.
+- `assets/canto_*.mp3`: la melodía del cumpleaños (1893, dominio público) tocada con esas mismas muestras.
 - `assets/pasos.mp3`: pisadas hechas con sonidos CC0 de Kenney (Impact Sounds).
 - `pruebas/`: partidas automáticas con Playwright.
 

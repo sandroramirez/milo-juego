@@ -13,7 +13,7 @@ abiertas=lambda:E(f"Object.keys({S}.abierto).filter(k=>Array.isArray({S}.abierto
 for n,(tema,pista) in {'jardin':('jardin',''),'parque':('parque',''),'fiesta':('jardin','fiesta'),'abuela':('casa','abuela'),'casa':('casa','')}.items():
     E(f"{S}.tema='{tema}';{S}.pista='{pista}';{S}.capa=1;0");g.wait_for_timeout(5000);print(n,est(),'abiertas',abiertas(),j.g.evaluate("mide('mus',4)"),end=' ')
     E(f"{S}.capa=5;0");g.wait_for_timeout(3500);print('capa 5',j.g.evaluate("mide('mus',5)"),'tono',E(f"{S}.tono()"))
-E(f"{S}.tema='jardin';{S}.pista='fiesta';0");g.wait_for_timeout(4000);d=E(f"{S}.cumple(.5)");g.wait_for_timeout(1500);print('mientras cantan',j.g.evaluate("mide('mus',3)"));g.wait_for_timeout(int(d*1000)-3000);print('después',j.g.evaluate("mide('mus',3)"))
+E(f"{S}.tema='jardin';{S}.pista='fiesta';0");g.wait_for_timeout(4000);E(f"{S}.pideCantos();0");g.wait_for_timeout(2500);print('cantos',E(f"Object.keys({S}.cantos||{{}}).join()"));d=E(f"{S}.canta('coro')");g.wait_for_timeout(1500);print('mientras cantan música',j.g.evaluate("mide('mus',1)"),'canto',j.g.evaluate("mide('fx',2)"));g.wait_for_timeout(int(d*1000)-3000);print('después',j.g.evaluate("mide('mus',3)"))
 print([e for e in j.err if 'ERR_F' not in e]);j.fin()
 # respaldo: sin los archivos vuelve la canción generada
 j=J(400,300);g=j.g;g.route('**/*.mp3',lambda r:r.abort());g.reload();g.wait_for_selector('#jugar:not([hidden])',timeout=120000);g.click('#jugar');g.wait_for_timeout(6000);print('sin archivos',j.js("(()=>{const s=__milo.his.son;return [s.abierto.casa,!!s.pisadas,(s.fila||[]).length]})()"));j.fin()
