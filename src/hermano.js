@@ -21,7 +21,7 @@ export class Hermano {
     } else if (this.encara) { const a = angulo(Math.atan2(this.encara.x - p.pos.x, this.encara.z - p.pos.z) - p.rumbo); giro = Math.abs(a) > .12 ? clamp(a * 4, -2.6, 2.6) : 0; }
     if (p.S > .3 || p.Pz > .3 || p.duerme) giro = 0;
     p.vel = hacia(p.vel, obj, obj > p.vel ? 5 : 9, dt); if (p.vel < .01) p.vel = 0; p.giro = hacia(p.giro, giro, 10, dt); p.rumbo += p.giro * dt; p.pos.x += Math.sin(p.rumbo) * p.vel * dt; p.pos.z += Math.cos(p.rumbo) * p.vel * dt;
-    if (!p.duerme && !this.libreDeChoque) { const e = this.mundo.choque(p.pos.x, p.pos.z, this.radio, this.p.c.k > 1 ? .9 : .3, false, this._e); p.pos.x += e.x; p.pos.z += e.z; }
+    if (!p.duerme && !this.libreDeChoque) { const e = this.mundo.choque(p.pos.x, p.pos.z, this.radio, this.p.c.k > 1 ? .9 : .3, false, this._e, undefined, p.pos); p.pos.x += e.x; p.pos.z += e.z; }
     p.mirar = p.duerme || p.N > .4 ? null : this.mirarA === 'milo' ? milo.punto('head', 0, 0, .05, this._v ||= V()) : this.mirarA; p.actualizar(dt, t);
     if (p.duerme) { this.tr = (this.tr || 0) - dt; if (this.tr < 0) { this.tr = 3.1; this.son.ronquido(p.pos); } }
   }

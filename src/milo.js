@@ -52,7 +52,7 @@ export class Milo {
   }
   coloca(b, p) { b.wp.copy(p); }
   actualizar(dt, T) {
-    dt = Math.min(dt, .05); this.t += dt; const t = this.t, H = this.H, q = this.quiere, v = this.vel, K = this.c.k, vr = v / Math.sqrt(K), quieto = v < .12 && Math.abs(this.giro) < 1.2;
+    dt = Math.min(dt, .05); this.t += dt; const t = this.t, H = this.H, q = this.quiere, v = Math.abs(this.vel), K = this.c.k, vr = v / Math.sqrt(K), quieto = v < .12 && Math.abs(this.giro) < 1.2;
     // posturas
     const quiereSentar = quieto && q.agachar && q.arriba && !this.forzado; this.juego = hacia(this.juego, this.quiereJuego && quieto ? 1 : 0, 9, dt); this.cava = hacia(this.cava, this.quiereCavar ? 1 : 0, 10, dt); this.panza = hacia(this.panza, this.quierePanza ? 1 : 0, 4.5, dt); const Rv = suave(0, 1, this.juego), Cv = this.cava, Pz = suave(0, 1, this.panza);
     this.sentado = hacia(this.sentado, quiereSentar || this.siempreSentado ? 1 : 0, 9, dt);
@@ -65,7 +65,7 @@ export class Milo {
     const lad = this.ladrido < .34 ? Math.sin(Math.PI * clamp(this.ladrido / .30)) : 0, sac = this.sacude < .95 ? Math.sin(this.sacude * 48) * Math.sin(Math.PI * this.sacude / .95) : 0;
     // ritmo del paso
     const zancada = lerp(.155 + vr * .10, .52, corre) * K, duty = lerp(.62, .40, corre);
-    this.fase = (this.fase + Math.max(v, Math.abs(this.giro) * .07 * K) / zancada * dt) % 1; const f = this.fase, dosPi = Math.PI * 2;
+    this.fase = (this.fase + (this.vel < -.02 ? -1 : 1) * Math.max(v, Math.abs(this.giro) * .07 * K) / zancada * dt + 1) % 1; const f = this.fase, dosPi = Math.PI * 2;
     // cuerpo
     for (const b of this.lista) { b.d.identity(); b.abs = false; }
     const resp = Math.sin(t * (this.jadeo > .3 ? 13 : 2.1)) * (this.jadeo > .3 ? .0011 : .0014) * K * (this.duerme ? 2.2 : 1);
