@@ -130,7 +130,7 @@ async function arranca() {
     // calidad automática
     if (ms < 200) media = lerp(media, ms, .04); if (++cuadros % 90 === 0 && !window.__prueba) { if (media > (movil ? 30 : 24) && nivel < 5) { nivel++; media = 16; aplica(); } else if (media < 13 && nivel > 0 && ++buenos > 4) { buenos = 0; nivel--; aplica(); } }
   }
-  R.compile(E, cam); $('carga').hidden = true; $('jugar').hidden = false; $('jugar').focus?.(); if (!window.__prueba) R.setAnimationLoop(cuadro);
+  R.compile(E, cam); $('carga').hidden = true; $('jugar').hidden = false; $('jugar').focus?.(); if (!window.__prueba) R.setAnimationLoop(cuadro); son.baja();
 
   // --- menús
   const abre = (id, si) => { $(id).hidden = !si; if (si) { $(id).querySelector('button')?.focus({ preventScroll: true }); $(id).firstElementChild.scrollTop = 0; } };
