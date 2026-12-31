@@ -5,8 +5,8 @@ Juego 3D para el navegador. Eres Milo, un perro salchicha chocolate que aprende 
 Cuatro capítulos jugables y veinte galletas escondidas:
 
 1. **La casa.** Despierta la atención de la abuela, aprende a sentarte y encuentra tu correa por el olor.
-2. **El jardín.** Despierta a tu hermano, un pitbull marrón clarito, juega con él, pasa bajo el seto, desentierra su cuerda y devuelvan juntos el agua a la fuente.
-3. **El parque.** Lucía y Mateo se pelearon porque el viento rompió su cometa. Cambia entre Milo y su hermano, reúne los tres pedazos en el orden que quieras, haz que los niños se reconcilien y vuelve a volarla.
+2. **El jardín.** Despierta a Tyrion, tu hermano, un pitbull color chocolate, juega con él, pasa bajo el seto, desentierra su cuerda y devuelvan juntos el agua a la fuente.
+3. **El parque.** Lucía y Mateo se pelearon porque el viento rompió su cometa. Cambia entre Milo y Tyrion, reúne los tres pedazos en el orden que quieras, haz que los niños se reconcilien y vuelve a volarla.
 4. **La fiesta secreta.** La familia le esconde a Milo su cumpleaños. Huele de cerca, mezcla olores y recuerda travesuras para descubrirlo. Se entra a la fiesta fingiendo sorpresa o saliendo disparado, y queda un secreto para la noche. Termina con el regalo, un juguete prestado, la falda de la abuela, la foto y una siesta al atardecer.
 
 El avance y las galletas se guardan desde el jardín. Al terminar un capítulo se pasa caminando al siguiente: la puerta de la casa y el portón azul del jardín. La portada permite continuar o elegir capítulo; cada uno se abre al terminar el anterior. En la pausa hay una pista por galleta. Las diez de la casa y el jardín dan un pañuelo a cada perro; las diez del parque, gafas de piloto.
@@ -69,7 +69,7 @@ Las teclas se cambian en la pausa (Esc).
 - `index.html`: página, menús e indicadores.
 - `src/`: el juego.
   - `milo.js` mueve el esqueleto de los dos perros: patas, lomo, orejas, cola y gestos.
-  - `hermano.js` decide qué hace el hermano.
+  - `hermano.js` decide qué hace Tyrion.
   - `pelaje.js` da el brillo y el contorno del pelo; `humanos.js`, la piel, la tela y el pelo de las personas.
   - `mundo.js` tiene la casa, los choques y los objetos.
   - `jardin.js` tiene el pasto, las hojas, las flores, el agua y el cielo.

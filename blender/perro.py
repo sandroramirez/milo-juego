@@ -55,6 +55,11 @@ def despliega(o,grupos,margen=.004):
                 u=[L[l].uv for l in q.loop_indices];A2+=abs((u[1].x-u[0].x)*(u[2].y-u[0].y)-(u[2].x-u[0].x)*(u[1].y-u[0].y))/2
         e=k*math.sqrt(A3/max(A2,1e-12))
         for l in idx:L[l].uv=L[l].uv*e
+    # el proyector puede dejar un grupo en otra escala: se mide de nuevo y se corrige, para que todo el cuerpo tenga el detalle pedido
+    L=me.uv_layers.active.data;uv=np.empty(len(L)*2);L.foreach_get('uv',uv);uv=uv.reshape(-1,3,2);a2=np.abs((uv[:,1,0]-uv[:,0,0])*(uv[:,2,1]-uv[:,0,1])-(uv[:,2,0]-uv[:,0,0])*(uv[:,1,1]-uv[:,0,1]))/2;a3=np.array([q.area for q in me.polygons]);cen=[q.center.copy() for q in me.polygons]
+    for fn,k in grupos:
+        m=np.array([bool(fn(c)) for c in cen]);e=k*math.sqrt(a3[m].sum()/max(a2[m].sum(),1e-14));uv[m]*=e;print('escala corregida',round(e,3))
+    L.foreach_set('uv',uv.ravel());me.update()
     bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(margin=margen,rotate=True);bpy.ops.object.mode_set(mode='OBJECT')
 def datos(o):
     me=o.data;me.calc_loop_triangles();V=np.array([(v.co.x,-v.co.y,v.co.z) for v in me.vertices],np.float32);F=np.array([t.vertices for t in me.loop_triangles]);Nv=np.array([(v.normal.x,-v.normal.y,v.normal.z) for v in me.vertices],np.float32)[F];L=me.uv_layers.active.data;UV=np.array([[tuple(L[l].uv) for l in t.loops] for t in me.loop_triangles]);return V,Nv,F,UV
@@ -134,6 +139,41 @@ for p,d,L_ in S.BIGOTES:
             for i in range(4):
                 for k in range(3):F.append((b+i*3+k,b+i*3+(k+1)%3,b+(i+1)*3+(k+1)%3,b+(i+1)*3+k))
 o=obj('bigotes',V,F,1,0);paint(o,lambda P,N:np.c_[np.tile(srgb(*S.BIG),(len(P),1)),np.zeros(len(P))]);o.data.materials.append(M['bigote']);parts['whisk']=o
+# collar: una cinta ceñida al cuello que ya está esculpido, con hebilla, argolla y la punta colgando
+if hasattr(S,'collar'):
+    from mathutils.bvhtree import BVHTree
+    C0,EJ,RM,AN=S.collar();C0=np.array(C0);EJ=np.array(EJ)/np.linalg.norm(EJ);X=np.array((1.,0,0));Y=np.cross(EJ,X);bv=BVHTree.FromObject(parts['body'],bpy.context.evaluated_depsgraph_get());nk=72;V=[];F=[];Cc=[];PERF=[-1,-.97,-.6,0,.6,.97,1]
+    def borde(ph,h):
+        d=X*math.cos(ph)+Y*math.sin(ph);o_=C0+EJ*h;q=bv.ray_cast(B(o_+d*RM),B(-d)*1.,RM);p=q[0]
+        return o_+d*((np.array((p.x,-p.y,p.z))-o_)@d if p else .1),d
+    HS=(-1,0,1);RR=np.array([[(lambda q:(q[0]-C0-EJ*h*AN)@q[1])(borde(2*math.pi*i/nk,h*AN)) for h in HS] for i in range(nk)])
+    RR=np.stack([np.convolve(np.r_[c_[-4:],c_,c_[:4]],np.ones(9)/9,'valid') for c_ in RR.T],1);RR[:,1]=np.maximum(RR[:,1],RR[:,[0,2]].mean(1));RA=lambda i,h:np.interp(h,HS,RR[i])
+    verde=(srgb(112,136,114),srgb(146,146,124))
+    for i in range(nk):
+        ph=2*math.pi*i/nk;d=X*math.cos(ph)+Y*math.sin(ph)
+        for h in PERF:
+            V.append(C0+EJ*h*AN+d*(RA(i,h)+(.0008 if abs(h)==1 else .0056)));t=.5+.5*math.sin(ph*1.0+1.2);k=np.clip((t-.42)*9,0,1);c_=verde[0]*(1-k)+verde[1]*k;Cc.append(c_*(.62 if abs(h)>.9 else 1.))
+    w=len(PERF)
+    for i in range(nk):
+        for k in range(w-1):F.append((i*w+k,i*w+k+1,((i+1)%nk)*w+k+1,((i+1)%nk)*w+k))
+    # punta de la cinta que cuelga sobre el pecho
+    ph0=min(range(nk),key=lambda i:-V[i*w+3][1]);fr=V[ph0*w+3];b=len(V);cae=[(0.004,.004,.004),(.012,.012,-.012),(.017,.013,-.045),(.019,.010,-.080),(.018,.008,-.112)]
+    for i,q in enumerate(cae):
+        for sx,g_ in((-1,0),(1,0),(1,1),(-1,1)):V.append(fr+np.array(q)+np.array((sx*(.0085 if i<4 else .0045),.0028*g_,0)));Cc.append(verde[1]*.95 if g_ else verde[0]*.6)
+    for i in range(len(cae)-1):
+        for k in range(4):F.append((b+i*4+k,b+i*4+(k+1)%4,b+(i+1)*4+(k+1)%4,b+(i+1)*4+k))
+    F.append(tuple(b+16+k for k in range(4)));o=obj('collar',V,F,1,0);Cc=np.array(Cc);paint(o,lambda P,N:np.c_[Cc,np.zeros(len(Cc))]);o.data.materials.append(mat('collar',.78));parts['collar']=o
+    # metal: hebilla y argolla
+    V=[];F=[]
+    def aro(c,u,v_,ru,rv,r,cuad=2.):
+        b=len(V);n1,n2=28,8;nrm=np.cross(u,v_)
+        for i in range(n1):
+            a_=2*math.pi*i/n1;ca,sa=math.cos(a_),math.sin(a_);e_=2/cuad;pu,pv=abs(ca)**e_*np.sign(ca),abs(sa)**e_*np.sign(sa);p=c+u*ru*pu+v_*rv*pv;d=u*ca+v_*sa
+            for k in range(n2):bb=2*math.pi*k/n2;V.append(p+r*(d*math.cos(bb)+nrm*math.sin(bb)))
+        for i in range(n1):
+            for k in range(n2):F.append((b+i*n2+k,b+i*n2+(k+1)%n2,b+((i+1)%n1)*n2+(k+1)%n2,b+((i+1)%n1)*n2+k))
+    fu=np.cross(X,EJ);fu*=np.sign(fu[1]);aro(fr+np.array((-.022,.0035,.000)),X,EJ,.0165,.0205,.0024,5.);aro(fr+np.array((-.022,.0040,.000)),X,EJ,.0008,.0195,.0018);aro(fr+np.array((.006,.0080,-.014)),X*.9+np.array((0,.3,.1)),np.array((0,.15,-1.)),.0165,.0195,.0024)
+    o=obj('collar_metal',V,F,1,0);paint(o,lambda P,N:np.c_[np.tile(srgb(176,176,172),(len(P),1)),np.zeros(len(P))]);m_=mat('metal',.28);m_.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value=1.;o.data.materials.append(m_);parts['metal']=o
 # esqueleto
 BONES=S.huesos(EC,ED)
 arm=bpy.data.armatures.new('esqueleto');ao=bpy.data.objects.new('Milo',arm);sc.collection.objects.link(ao);bpy.context.view_layer.objects.active=ao
@@ -154,6 +194,13 @@ for v in bo.data.vertices:
         gi['head'].add([v.index],1,'REPLACE')
 for k,o in parts.items():
     if k=='body':continue
+    if k in('collar','metal'):
+        kd=__import__('mathutils').kdtree.KDTree(len(bo.data.vertices));[kd.insert(v.co,v.index) for v in bo.data.vertices];kd.balance()
+        for v in o.data.vertices:
+            for co_,ix,ds in kd.find_n(v.co if k=='collar' and v.index<nk*w else B(fr),6):
+                for g in bo.data.vertices[ix].groups:
+                    n_=bo.vertex_groups[g.group].name;(o.vertex_groups.get(n_) or o.vertex_groups.new(name=n_)).add([v.index],g.weight/6,'ADD')
+        o.parent=ao;m=o.modifiers.new('Armature','ARMATURE');m.object=ao;continue
     names={'jaw':'jaw','tongue':'tongue','whisk':'head'}.get(k,k)
     if k.startswith('ear'):
         s=k[-1];g1,g2,gh=[o.vertex_groups.new(name=n) for n in('ear1'+s,'ear2'+s,'head')]
@@ -169,12 +216,17 @@ bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL',limit=4);bpy.ops
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,QUIEN+'.glb'),export_format='GLB',export_yup=True,export_apply=False,export_vertex_color='ACTIVE',export_all_vertex_colors=False,export_animations=False,export_skins=True,export_influence_nb=4,export_image_format='WEBP',export_image_quality=82,use_selection=False,export_def_bones=False)
 bpy.ops.file.pack_all();bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),QUIEN+'.blend'),compress=True)
 print('glb KB',os.path.getsize(os.path.join(OUT,QUIEN+'.glb'))//1024)
-if '--render' in sys.argv:
+if '--render' in sys.argv or '--busto' in sys.argv:
     sc.render.engine='CYCLES';sc.cycles.samples=40;sc.cycles.use_denoising=True;sc.render.resolution_x=760;sc.render.resolution_y=560
     w=sc.world or bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.8,.85,.9,1);w.node_tree.nodes['Background'].inputs[1].default_value=.7
     l=bpy.data.lights.new('k','AREA');l.energy=14*S.ESC**2;l.size=.6*S.ESC;lo=bpy.data.objects.new('k',l);sc.collection.objects.link(lo);lo.location=(.8*S.ESC,-.9*S.ESC,1.1*S.ESC);lo.rotation_euler=(Vector((0,0,.15))-lo.location).to_track_quat('-Z','Y').to_euler()
     bpy.ops.mesh.primitive_plane_add(size=6)
     cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co
-    for i,(p,t,ln) in enumerate([((1.5,0,.25),(0,0,.17),62),((.42,-.95,.42),(0,-.27,.28),80),((0,-1.3,.30),(0,-.2,.2),85),((-.6,1.1,.55),(0,.05,.16),60),((.75,-1.0,.5),(0,-.05,.17),55),((.35,-.70,.36),(0,-.32,.31),110)]):
+    if '--busto' in sys.argv:
+        parts['tongue'].hide_render=True
+        bpy.data.objects.remove(bpy.data.objects['Plane']);w.node_tree.nodes['Background'].inputs[0].default_value=(.80,.80,.76,1);w.node_tree.nodes['Background'].inputs[1].default_value=.95;l.energy*=.55;sc.render.resolution_x=620;sc.render.resolution_y=760;VS=[((.85,1.55,.66),(.02,.45,.60),88),((0,1.95,.98),(0,.44,.60),88),((-.9,1.9,.62),(0,.0,.38),46)]
+        VS=[((a[0]/2,-a[1]/2,a[2]/2),(b[0]/2,-b[1]/2,b[2]/2),q) for a,b,q in VS]
+    for i,(p,t,ln) in enumerate(VS if '--busto' in sys.argv else [((1.5,0,.25),(0,0,.17),62),((.42,-.95,.42),(0,-.27,.28),80),((0,-1.3,.30),(0,-.2,.2),85),((-.6,1.1,.55),(0,.05,.16),60),((.75,-1.0,.5),(0,-.05,.17),55),((.35,-.70,.36),(0,-.32,.31),110)]):
         e=S.ESC;p=tuple(q*e for q in p);t=tuple(q*e for q in t);co.location=p;cam.lens=ln;co.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler();sc.render.filepath=f'/tmp/r{i}.png';bpy.ops.render.render(write_still=True)
-    os.system('cd /tmp && ffmpeg -v error -y '+' '.join(f'-i r{i}.png' for i in range(6))+f' -filter_complex "[0][1][2]hstack=3[a];[3][4][5]hstack=3[b];[a][b]vstack" {QUIEN}_sheet.png')
+    if '--busto' in sys.argv:os.system('cd /tmp && ffmpeg -v error -y -i r0.png -i r1.png -i r2.png -filter_complex hstack=3 busto.png')
+    else:os.system('cd /tmp && ffmpeg -v error -y '+' '.join(f'-i r{i}.png' for i in range(6))+f' -filter_complex "[0][1][2]hstack=3[a];[3][4][5]hstack=3[b];[a][b]vstack" {QUIEN}_sheet.png')

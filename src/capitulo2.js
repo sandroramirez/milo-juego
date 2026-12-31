@@ -20,7 +20,7 @@ export class Capitulo2 {
   una(k) { if (this.hecho?.[k]) return false; (this.hecho ||= {})[k] = 1; return true; }
   alLadrar() {
     const p = this.h.paso, b = this.b, d = this.d(b.pos);
-    if (p === 'j-dormido') { if (d < 2.3) { this.ir('j-despierta'); } else this.h.pista('Acércate más a tu hermano y ladra con [ladrar]'); }
+    if (p === 'j-dormido') { if (d < 2.3) { this.ir('j-despierta'); } else this.h.pista('Acércate más a Tyrion y ladra con [ladrar]'); }
     else if (p === 'j-empuja') { if (this.d(this.j.carretilla.position) > 2.6) this.h.pista('Ladra junto a la carretilla para que sepa qué mover'); else if (!this.moviendo) { this.moviendo = 1; const k = this.j.carretilla.position; b.para(); b.libreDeChoque = false; const lado = V(k.x + 1.42, 0, k.z); const f = this.empuja = () => { b.encara = k; b.postura(); if (this.enEsquina()) { this.moviendo = 3; return; } this.moviendo = 2; this.tm = 0; this.son.arrastre(k); b.p.ladrido = 9; this.son.grunido(b.pos); }; this.lado = lado; this.tv = 0; if (this.d(lado, b.pos) < .3) f(); else this.va(lado, 1.7, f); } }
     else if (p === 'j-fin' && this.enSalida() && !this.yendo) { this.yendo = 1; this.h.alParque?.(); }
     else if (/^j-(libre|fin)/.test(p) && d < 4 && Math.random() < .7) setTimeout(() => b.ladra(), 420);
@@ -28,18 +28,18 @@ export class Capitulo2 {
   actualizar(dt, t) {
     this.t += dt; const h = this.h, m = this.m, b = this.b, j = this.j, db = this.d(b.pos), T = this.t; b.mirarA = db < 3.4 ? 'milo' : null; b.p.jadeo += ((b.p.vel > 1.2 || b.reposa ? 1 : 0) - b.p.jadeo) * dt * 2; b.p.mastica = 0;
     switch (h.paso) {
-      case 'j-dormido': h.objetivo('Despierta a tu hermano'); if (T > 1 && this.una('a')) h.di('Ve saliendo, mi amor. ¡Y despierta a ese dormilón!', 3.6); if (db < 2.2) h.pista('Ladra con [ladrar]'); else h.pista(T > 6 ? 'Duerme junto a la casita azul, a la derecha' : ''); break;
+      case 'j-dormido': h.objetivo('Despierta a tu hermano Tyrion'); if (T > 1 && this.una('a')) h.di('Ve saliendo, mi amor. ¡Y despierta a Tyrion, ese dormilón!', 3.6); if (db < 2.2) h.pista('Ladra con [ladrar]'); else h.pista(T > 6 ? 'Duerme junto a la casita azul, a la derecha' : ''); break;
       case 'j-despierta':
         if (this.una('a')) { h.pista(''); h.objetivo(''); b.postura({ q: { agachar: 1 } }); b.p.duerme = false; b.p.alegria = .35; this.son.exito(); }
         if (T > 1.1 && this.una('b')) { b.postura(); b.p.sacudir(); b.p.alegria = .7; }
         if (T > 2.2 && this.una('c')) { b.ladra(); }
         if (T > 2.9 && this.una('d')) { const v = V(b.pos.x - m.pos.x, 0, b.pos.z - m.pos.z).normalize(); b.encara = m.pos; b.ir([m.pos.clone().addScaledVector(v, 1.0)], .8, () => { b.postura({ q: { abajo: 1 } }); this.huele = T; this.son.olfateo(); }); }
-        if (T > 5.4 && this.una('e')) { b.postura(); b.p.alegria = 1; h.di('¡Es tu hermano! Hoy no mueve la cola: mueve el cuerpo entero.', 3.8, 'Milo'); }
+        if (T > 5.4 && this.una('e')) { b.postura(); b.p.alegria = 1; h.di('¡Es Tyrion, mi hermano! Hoy no mueve la cola: mueve el cuerpo entero.', 3.8, 'Milo'); }
         if (T > 8.4) this.ir('j-reverencia'); break;
       case 'j-reverencia': {
-        b.encara = m.pos; b.postura({ juego: 1 }); h.objetivo('Contesta a tu hermano'); const ok = [db < 2.1 && this.ve(b.pos, 1), m.quiere.agachar, m.quiereJuego || m.quiere.pata];
+        b.encara = m.pos; b.postura({ juego: 1 }); h.objetivo('Contesta a Tyrion'); const ok = [db < 2.1 && this.ve(b.pos, 1), m.quiere.agachar, m.quiereJuego || m.quiere.pata];
         h.senal(dt, ok, m.Rv > .8, .55, () => { h.truco('Invitar a jugar', 1); h.senalFin(); if (h.control.alternar) h.control.fijo.agachar = h.control.fijo.pata = 0; m.quiereJuego = 0; h.meta = Math.max(h.meta, .5); this.vueltas = 0; this.ir('j-corre'); });
-        if (h.paso === 'j-reverencia') h.pista(db > 2.1 ? 'Ponte frente a tu hermano' : T < 5 ? 'Imita su postura: escucha el clic' : 'Baja el pecho y mueve las patas: [agachar] y [pata]'); break; }
+        if (h.paso === 'j-reverencia') h.pista(db > 2.1 ? 'Ponte frente a Tyrion' : T < 5 ? 'Imita su postura: escucha el clic' : 'Baja el pecho y mueve las patas: [agachar] y [pata]'); break; }
       case 'j-corre': {
         if (this.una('a')) { b.postura(); b.encara = null; b.ladra(); this.son.capa = 3; this.i = 0; this.va(V(...[this.puntos[0][0], 0, this.puntos[0][1]]), 2.3); }
         h.objetivo(`¡Atrápalo! ${this.vueltas} de 4`); h.pista(T < 6 ? (h.control.tactil ? 'Lleva la palanca al tope para correr' : 'Corre: mantén pulsado Mayús') : ''); if (!b.ruta.length && !b.p.quiereJuego) { b.encara = m.pos; b.postura({ juego: 1 }); } if (b.ruta.length) b.velMax = db > 4 ? 1.1 : 2.25;
@@ -48,7 +48,7 @@ export class Capitulo2 {
         if (this.una('a')) { h.objetivo(''); h.pista(''); b.encara = null; b.postura({ panza: 1 }); this.son.exito(); h.truco('Invitar a jugar', 2); } if (T > 1 && this.una('b')) h.di('¡Ay, qué par de locos! Me hacen reír desde la ventana.', 3.4);
         if (T > 4.8 && this.una('c')) { b.postura(); b.p.sacudir(); } if (T > 6 && this.una('d')) { this.son.capa = 1; b.p.alegria = .2; h.di('Oye, ¿y su cuerda azul? Desde que la perdió anda triste.', 3.6); b.postura({ sentado: 1 }); } if (T > 9.6) { this.ir('j-busca'); } break;
       case 'j-busca': {
-        h.objetivo('Encuentra la cuerda de tu hermano'); h.rutaActiva = this.rutaOlor; h.colorOlor = [.25, .62, 1];
+        h.objetivo('Encuentra la cuerda de Tyrion'); h.rutaActiva = this.rutaOlor; h.colorOlor = [.25, .62, 1];
         const pas = m.pos.z > 10.75; if (this.una('a')) { b.postura(); this.va(V(this.boca.x + .95, 0, 9.45), 1.0, () => { b.encara = V(this.boca.x, 0, 11); b.postura({ q: { abajo: 1 } }); }); }
         const cerca = this.d(this.boca) < 1.1; if (cerca && !pas && this.una('b') ) h.di('Él no cabe por ahí. Pero alguien largo y bajito, sí…', 3.4);
         h.pista(pas ? '' : cerca ? 'Pasa por debajo del seto: [agachar] y avanza' : m.N < .4 ? 'Busca el rastro azul con [abajo]' : ''); if (m.pos.z > 10.1 && m.pos.z < 10.6 && m.bajo) { this.tr = (this.tr || 0) - dt; if (this.tr < 0) { this.tr = .35; this.son.roce(m.pos, 1.3); } }
@@ -56,7 +56,7 @@ export class Capitulo2 {
       case 'j-cava': {
         h.rutaActiva = this.rutaOlor; h.objetivo('Hay algo enterrado detrás del seto'); const M = this.mont, dm = this.d(M); h.pista(dm > .95 ? (T > 5 ? 'Sigue el rastro hasta el montón de tierra' : '') : !this.ve(M, 1.1) ? 'Mira hacia el montón de tierra' : this.mont.k > .02 ? '¡Sigue, ya se asoma algo!' : 'Excava: [abajo] y [pata] a la vez'); h.senalVer(dm < .95); h.senalPon([this.mont.k > .05, this.mont.k > .40, this.mont.k > .75]); break; }
       case 'j-vuelve': {
-        if (this.una('a')) { h.objetivo('Llévale la cuerda a tu hermano'); b.postura({ sentado: 1 }); b.p.alegria = .6; } if (m.llevando !== 'cuerda') { h.pista('Recoge la cuerda: acércale el hocico'); this.recoge(); break; } h.pista(m.pos.z > 10.7 ? 'Vuelve por el túnel con [agachar]' : ''); if (m.pos.z < 9.9 && this.una('b')) { b.postura(); b.p.alegria = 1; b.ladra(); b.encara = m.pos; }
+        if (this.una('a')) { h.objetivo('Llévale la cuerda a Tyrion'); b.postura({ sentado: 1 }); b.p.alegria = .6; } if (m.llevando !== 'cuerda') { h.pista('Recoge la cuerda: acércale el hocico'); this.recoge(); break; } h.pista(m.pos.z > 10.7 ? 'Vuelve por el túnel con [agachar]' : ''); if (m.pos.z < 9.9 && this.una('b')) { b.postura(); b.p.alegria = 1; b.ladra(); b.encara = m.pos; }
         if (m.pos.z < 9.9 && db < 1.55) this.ir('j-tira'); break; }
       case 'j-tira': this.tirar(dt, t); break;
       case 'j-tumba':
@@ -70,7 +70,7 @@ export class Capitulo2 {
       case 'j-florece':
         if (this.una('a')) { h.objetivo(''); h.pista(''); this.ondaT = 0; } if (T > .7 && this.una('b')) { j.abreAgua(); this.son.brote(); this.son.capa = 5; h.meta = 1; b.p.alegria = 1; b.ladra(); } if (T > 3.4 && this.una('c')) h.di('¡Miren cuántas flores! Hacía años que no se veía así.', 3.6); if (T > 7.2 && this.una('d')) h.di('Quietos los dos junto a la fuente… ¡que les tomo una foto!', 3.6); if (T > 8.5) this.ir('j-foto'); break;
       case 'j-foto': {
-        const s = this.sitio; if (this.sienta && T > this.sienta) { this.sienta = 0; b.postura({ sentado: 1 }); } if (this.una('a')) { b.encara = null; this.va(V(s.x + .55, 0, s.z), 1.3, () => { b.encara = V(s.x + .55, 0, s.z - 4); this.sienta = this.t + .7; }); } h.objetivo('Siéntate junto a tu hermano para la foto'); const d = this.d(V(s.x - .30, 0, s.z)), cam = V(s.x, 0, s.z - 4), listo = d < .95 && db < 1.6 && m.S > .85; h.pista(d > .95 ? 'Ve frente a la fuente, a su lado' : m.S < .5 ? 'Siéntate: [agachar] y [arriba]' : ''); if (listo && b.p.S > .8) { this.fq = (this.fq || 0) + dt; if (this.fq > .7) { h.pista(''); h.tomaFoto(); h.terminado = true; h.alGuardar?.(); h.trucos['Sentarse y mirar'] = 3; h.objetivo(''); this.ir('j-fin'); } } else this.fq = 0; void cam; if (d < 1.1 && m.S > .3) { m.rumbo += angulo(Math.PI - m.rumbo) * dt * 3; m.pos.x += (s.x - .30 - m.pos.x) * dt * 2; m.pos.z += (s.z - m.pos.z) * dt * 2; } break; }
+        const s = this.sitio; if (this.sienta && T > this.sienta) { this.sienta = 0; b.postura({ sentado: 1 }); } if (this.una('a')) { b.encara = null; this.va(V(s.x + .55, 0, s.z), 1.3, () => { b.encara = V(s.x + .55, 0, s.z - 4); this.sienta = this.t + .7; }); } h.objetivo('Siéntate junto a Tyrion para la foto'); const d = this.d(V(s.x - .30, 0, s.z)), cam = V(s.x, 0, s.z - 4), listo = d < .95 && db < 1.6 && m.S > .85; h.pista(d > .95 ? 'Ve frente a la fuente, a su lado' : m.S < .5 ? 'Siéntate: [agachar] y [arriba]' : ''); if (listo && b.p.S > .8) { this.fq = (this.fq || 0) + dt; if (this.fq > .7) { h.pista(''); h.tomaFoto(); h.terminado = true; h.alGuardar?.(); h.trucos['Sentarse y mirar'] = 3; h.objetivo(''); this.ir('j-fin'); } } else this.fq = 0; void cam; if (d < 1.1 && m.S > .3) { m.rumbo += angulo(Math.PI - m.rumbo) * dt * 3; m.pos.x += (s.x - .30 - m.pos.x) * dt * 2; m.pos.z += (s.z - m.pos.z) * dt * 2; } break; }
       case 'j-fin': if (T > 1.6 && this.una('a')) h.alTerminar(); if (T > 3 && this.una('b')) { b.postura(); b.encara = null; } if (T > 3) { const n = 10 - h.nGalletas; if (this.una('s')) { j.abreSalida = 1; this.son.chirrido(); h.di('¿Vamos al parque? El portón azul ya está abierto.', 3.8); } h.objetivo(n ? `Ve al portón azul, o busca ${n} ${n > 1 ? 'galletas' : 'galleta'}` : 'Ve al parque por el portón azul'); const e = j.montones.find(M => !M.listo && this.d(M) < .95); h.pista(this.enSalida() ? 'Ladra para salir al parque: [ladrar]' : e ? 'Huele a galleta enterrada. Excava: [abajo] y [pata]' : n && T < 16 ? 'Baja el hocico con [abajo]: el olor dorado te guía' : ''); } if (T > 6 && !b.ruta.length && (this.pas || 0) < t) { this.pas = t + 5 + Math.random() * 5; const p = this.puntos[Math.random() * 5 | 0]; b.postura(Math.random() < .3 ? { sentado: 1 } : {}); if (Math.random() < .75) this.va(db < 4 && Math.random() < .5 ? m.pos.clone().add(V(.9, 0, .5)) : V(p[0], 0, p[1]), .9); } break;
     }
     // excavar funciona en cualquier montón
@@ -80,7 +80,7 @@ export class Capitulo2 {
   }
   recoge() { const c = this.j.cuerda.position, m = this.m; if (this.h.paso === 'j-vuelve' && this.t > .7 && Math.min(this.d(c, m.boca), this.d(c, V(m.pos.x + Math.sin(m.rumbo) * .3, 0, m.pos.z + Math.cos(m.rumbo) * .3))) < .20) { m.llevando = 'cuerda'; this.son.clic(2); } }
   tirar(dt, t) { // vaivén: él tira y afloja; tú tiras cuando afloja
-    const h = this.h, m = this.m, b = this.b, c = this.j.cuerda; if (this.una('a')) { h.bloqueo = true; b.para(); b.encara = null; this.v = 0; this.eje = Math.atan2(b.pos.x - m.pos.x, b.pos.z - m.pos.z); this.cen = m.pos.clone().add(b.pos).multiplyScalar(.5); this.cen.z = Math.min(this.cen.z, 9.0); this.gan = 0; m.llevando = null; h.objetivo('Tira de la cuerda con tu hermano'); h.senalVer(1); }
+    const h = this.h, m = this.m, b = this.b, c = this.j.cuerda; if (this.una('a')) { h.bloqueo = true; b.para(); b.encara = null; this.v = 0; this.eje = Math.atan2(b.pos.x - m.pos.x, b.pos.z - m.pos.z); this.cen = m.pos.clone().add(b.pos).multiplyScalar(.5); this.cen.z = Math.min(this.cen.z, 9.0); this.gan = 0; m.llevando = null; h.objetivo('Tira de la cuerda con Tyrion'); h.senalVer(1); }
     const ci = this.t % 2.5, floja = ci > 1.35, empuja = Math.hypot(h.control.x, h.control.y) > .3 || m.quiere.agachar; if (floja && !this.fl) this.son.clic(1); if (!floja && this.fl !== 0) { this.son.grunido(b.pos); } this.fl = floja ? 1 : 0; h.senalPon([floja, floja && empuja, this.gan > .5]); h.pista(floja ? '¡Ahora! Tira con [mover]' : 'Aguanta… espera a que afloje');
     this.gan += dt * (floja ? (empuja ? .30 : .035) : 0); const meta = (this.gan - .5) * .5 + (floja ? 0 : -.10) + Math.sin(t * 17) * (floja ? .004 : .014); this.v += (meta - this.v) * dt * 5; const s = Math.sin(this.eje), k = Math.cos(this.eje), ps = (o, d) => { o.pos.x += (this.cen.x - s * d - o.pos.x) * dt * 7; o.pos.z += (this.cen.z - k * d - o.pos.z) * dt * 7; };
     ps(m, .60 + this.v); ps(b.p, -.86 + this.v); m.rumbo += angulo(this.eje - m.rumbo) * dt * 8; b.p.rumbo += angulo(this.eje + Math.PI - b.p.rumbo) * dt * 8; b.p.vel = m.vel = 0; b.p.quiere.abajo = 0; b.p.quiere.agachar = 0; b.postura({ juego: 1 }); m.quiereJuego = 1; b.p.alegria = m.alegria = 1; b.p.mastica = .1;
