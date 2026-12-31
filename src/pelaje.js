@@ -1,5 +1,6 @@
 // Pelo corto: capas finas sobre la piel, con cada pelo peinado hacia atrás y hacia abajo.
 import * as THREE from 'three';
+import { gestos, nuevos } from './gesto.js';
 const comun = E => /* glsl */`
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
@@ -13,7 +14,7 @@ outgoingLight+=directionalLights[0].color*lz*vPelo*smoothstep(.72,.97,length(T0)
 `;
 export function vestir(raiz, { capas = 10, largo = .0042, escala = 1 } = {}) {
   const COMUN = comun(escala), F = (980 / Math.sqrt(escala)).toFixed(1), zc = escala > 1 ? '.46' : '.29', yp = (.05 * escala).toFixed(3);
-  const nuevas = [], mats = [];
+  const nuevas = [], mats = [], U = raiz.userData.gesto = nuevos();
   raiz.traverse(o => {
     if (!o.isSkinnedMesh) return; const m = o.material;
     m.vertexColors = true; o.receiveShadow = true; m.envMapIntensity = .60; if (m.map) m.map.anisotropy = 8;
@@ -21,7 +22,7 @@ export function vestir(raiz, { capas = 10, largo = .0042, escala = 1 } = {}) {
       e.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=1.25;').replace('#include <opaque_fragment>', `vec3 rv=reflect(-normalize(vViewPosition),normalize(vNormal));outgoingLight+=vec3(1.,.96,.9)*(1.2*smoothstep(.950,.970,dot(rv,normalize(vec3(-.42,.68,.60))))+.28*smoothstep(.972,.985,dot(rv,normalize(vec3(.50,-.25,.83)))));\n#include <opaque_fragment>`); }; return; }
     if (m.name === 'humedo') { m.roughness = .25; return; } if (m.name === 'unas') { m.roughness = .28; return; } if (m.name === 'bigote') { o.castShadow = o.receiveShadow = false; return; }
     if (!/^pelaje/.test(m.name)) return; const pelo = !/^mandib/.test(o.name);
-    const base = m.clone(); base.roughness = .56; base.normalScale.multiplyScalar(.85); o.material = base; base.onBeforeCompile = s => {
+    const base = m.clone(); base.roughness = .56; base.normalScale.multiplyScalar(.85); o.material = base; base.onBeforeCompile = s => { gestos(s, U, escala);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPeine;varying float vPelo;' + COMUN).replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\nvec3 pn=peine(normalize(normal),position);\n#ifdef USE_SKINNING\npn=(skinMatrix*vec4(pn,0.)).xyz;\n#endif\nvPeine=normalMatrix*pn;vPelo=color.a;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPeine;varying float vPelo;')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(.26,roughnessFactor,vPelo);').replace('#include <opaque_fragment>', (escala > 1 ? BRILLO.replace('*.55+s2', '*.24+s2') : BRILLO) + '#include <opaque_fragment>');
@@ -30,7 +31,7 @@ export function vestir(raiz, { capas = 10, largo = .0042, escala = 1 } = {}) {
     const g = new THREE.InstancedBufferGeometry(); g.index = o.geometry.index; for (const k in o.geometry.attributes) g.setAttribute(k, o.geometry.attributes[k]);
     const a = new Float32Array(capas); for (let i = 0; i < capas; i++) a[i] = (i + 1) / capas; g.setAttribute('capa', new THREE.InstancedBufferAttribute(a, 1)); g.instanceCount = capas;
     const fm = new THREE.MeshStandardMaterial({ map: m.map, vertexColors: true, roughness: .72, transparent: true, depthWrite: false, envMapIntensity: .45 });
-    fm.onBeforeCompile = s => {
+    fm.onBeforeCompile = s => { gestos(s, U, escala);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float capa;varying vec3 vR;varying vec3 vNr;varying float vH;varying float vPelo;' + COMUN)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\nvec3 pc=peine(normal,position);float ln=${largo.toFixed(5)}*color.a*(position.z>${zc}?.45:1.)*(position.y<${yp}?.6:1.);transformed+=normal*ln*(capa-.18*capa*capa)+pc*ln*1.5*capa*capa;vR=position;vNr=normal;vH=capa;vPelo=color.a;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vR;varying vec3 vNr;varying float vH;varying float vPelo;' + COMUN)

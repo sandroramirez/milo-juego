@@ -31,7 +31,7 @@ export class Capitulo2 {
       case 'j-dormido': h.objetivo('Despierta a tu hermano Tyrion'); if (T > 1 && this.una('a')) h.di('Ve saliendo, mi amor. ¡Y despierta a Tyrion, ese dormilón!', 3.6); if (db < 2.2) h.pista('Ladra con [ladrar]'); else h.pista(T > 6 ? 'Duerme junto a la casita azul, a la derecha' : ''); break;
       case 'j-despierta':
         if (this.una('a')) { h.pista(''); h.objetivo(''); b.postura({ q: { agachar: 1 } }); b.p.duerme = false; b.p.alegria = .35; this.son.exito(); }
-        if (T > 1.1 && this.una('b')) { b.postura(); b.p.sacudir(); b.p.alegria = .7; }
+        if (T > 1.1 && this.una('b')) { b.postura(); b.p.sacudir(); b.p.siente('alerta', 1.8); b.p.alegria = .7; }
         if (T > 2.2 && this.una('c')) { b.ladra(); }
         if (T > 2.9 && this.una('d')) { const v = V(b.pos.x - m.pos.x, 0, b.pos.z - m.pos.z).normalize(); b.encara = m.pos; b.ir([m.pos.clone().addScaledVector(v, 1.0)], .8, () => { b.postura({ q: { abajo: 1 } }); this.huele = T; this.son.olfateo(); }); }
         if (T > 5.4 && this.una('e')) { b.postura(); b.p.alegria = 1; h.di('¡Es Tyrion, mi hermano! Hoy no mueve la cola: mueve el cuerpo entero.', 3.8, 'Milo'); }
@@ -46,7 +46,7 @@ export class Capitulo2 {
         if (db < 1.05 && T > 1 && (this.ultimo || 0) < t - .9) { this.ultimo = t; this.vueltas++; this.son.clic(Math.min(3, this.vueltas)); b.ladra(); if (this.vueltas >= 4) { b.para(); this.ir('j-risa'); break; } this.i = (this.i + 1) % 5; b.encara = null; this.va(V(this.puntos[this.i][0], 0, this.puntos[this.i][1]), 2.4); } break; }
       case 'j-risa':
         if (this.una('a')) { h.objetivo(''); h.pista(''); b.encara = null; b.postura({ panza: 1 }); this.son.exito(); h.truco('Invitar a jugar', 2); } if (T > 1 && this.una('b')) h.di('¡Ay, qué par de locos! Me hacen reír desde la ventana.', 3.4);
-        if (T > 4.8 && this.una('c')) { b.postura(); b.p.sacudir(); } if (T > 6 && this.una('d')) { this.son.capa = 1; b.p.alegria = .2; h.di('Oye, ¿y su cuerda azul? Desde que la perdió anda triste.', 3.6); b.postura({ sentado: 1 }); } if (T > 9.6) { this.ir('j-busca'); } break;
+        if (T > 4.8 && this.una('c')) { b.postura(); b.p.sacudir(); } if (T > 6 && this.una('d')) { this.son.capa = 1; b.p.alegria = .2; b.p.siente('tierno', 4); m.siente('tierno', 3); h.di('Oye, ¿y su cuerda azul? Desde que la perdió anda triste.', 3.6); b.postura({ sentado: 1 }); } if (T > 9.6) { this.ir('j-busca'); } break;
       case 'j-busca': {
         h.objetivo('Encuentra la cuerda de Tyrion'); h.rutaActiva = this.rutaOlor; h.colorOlor = [.25, .62, 1];
         const pas = m.pos.z > 10.75; if (this.una('a')) { b.postura(); this.va(V(this.boca.x + .95, 0, 9.45), 1.0, () => { b.encara = V(this.boca.x, 0, 11); b.postura({ q: { abajo: 1 } }); }); }
@@ -56,7 +56,7 @@ export class Capitulo2 {
       case 'j-cava': {
         h.rutaActiva = this.rutaOlor; h.objetivo('Hay algo enterrado detrás del seto'); const M = this.mont, dm = this.d(M); h.pista(dm > .95 ? (T > 5 ? 'Sigue el rastro hasta el montón de tierra' : '') : !this.ve(M, 1.1) ? 'Mira hacia el montón de tierra' : this.mont.k > .02 ? '¡Sigue, ya se asoma algo!' : 'Excava: [abajo] y [pata] a la vez'); h.senalVer(dm < .95); h.senalPon([this.mont.k > .05, this.mont.k > .40, this.mont.k > .75]); break; }
       case 'j-vuelve': {
-        if (this.una('a')) { h.objetivo('Llévale la cuerda a Tyrion'); b.postura({ sentado: 1 }); b.p.alegria = .6; } if (m.llevando !== 'cuerda') { h.pista('Recoge la cuerda: acércale el hocico'); this.recoge(); break; } h.pista(m.pos.z > 10.7 ? 'Vuelve por el túnel con [agachar]' : ''); if (m.pos.z < 9.9 && this.una('b')) { b.postura(); b.p.alegria = 1; b.ladra(); b.encara = m.pos; }
+        if (this.una('a')) { h.objetivo('Llévale la cuerda a Tyrion'); b.postura({ sentado: 1 }); b.p.alegria = .6; } if (m.llevando !== 'cuerda') { h.pista('Recoge la cuerda: acércale el hocico'); this.recoge(); break; } h.pista(m.pos.z > 10.7 ? 'Vuelve por el túnel con [agachar]' : ''); if (m.pos.z < 9.9 && this.una('b')) { b.postura(); b.p.alegria = 1; b.p.siente('feliz', 4); b.ladra(); b.encara = m.pos; }
         if (m.pos.z < 9.9 && db < 1.55) this.ir('j-tira'); break; }
       case 'j-tira': this.tirar(dt, t); break;
       case 'j-tumba':

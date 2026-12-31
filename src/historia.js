@@ -37,7 +37,7 @@ export class Historia {
   }
   onda() { const e = $('onda'); const p = this.milo.boca.clone().project(this.camara); if (p.z > 1) return; e.style.left = (p.x * .5 + .5) * 100 + '%'; e.style.top = (-p.y * .5 + .5) * 100 + '%'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
   lanza() { const a = this.premio.getWorldPosition(V()); const m = this.vuelo = { o: new THREE.Mesh(this.premio.geometry, this.premio.material), a, t: 0 }; m.o.castShadow = true; m.o.position.copy(a); this.escena.add(m.o); this.premio.visible = false; }
-  come() { this.milo.mastica = .95; this.son.crujido(); this.meta = Math.min(1, this.meta + .04); }
+  come() { this.milo.mastica = .95; this.milo.siente('feliz', 2); this.son.crujido(); this.meta = Math.min(1, this.meta + .04); }
   // --- olores
   olores() {
     const N = this.nOl = 260, g = new THREE.BufferGeometry(); this.olP = new Float32Array(N * 3); this.olC = new Float32Array(N * 4); g.setAttribute('position', new THREE.BufferAttribute(this.olP, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.olC, 4));
