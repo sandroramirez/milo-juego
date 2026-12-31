@@ -32,7 +32,7 @@ export class Milo {
     this.orejas = { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }; this.cabV = V(); this.cabP = V(); this.cola = 0; this.sacada = V(); this.lomo = 0; this.boca = V(); this.pisadas = [0, 0, 0, 0]; this.alPisar = null; this.sacude = 9;
     // peso, cansancio y ánimo de la cara
     this.velA = 0; this.ace = 0; this.inc = 0; this.incV = 0; this.asi = 0; this.asiV = 0; this.res = 0; this.resV = 0; this.apoyo = 0; this.apoyoM = 0; this.tApoyo = 2; this.prepara = 0; this.prep = 0; this.desf = []; this.pasos = [0, 1, 2, 3].map(() => ({ h: 1, x: 0, x0: 0 }));
-    this.costado = this.persigue = this.tarasca = this.mareo = 0; this.cosE = this.perE = this.marE = 0; this.alza = 0; this.modoP = 0; this.mez = 0; this.bosteza = this.ranita = this.enrosca = this.bizco = this.patalea = this.almohada = this.huelito = 0; this.ranE = this.enrE = this.almE = this.patE = 0; this.tiraM = 0; this.tirE = 0; this.fz = 0; this.fzE = 0; this.plan = null; this.cansancio = 0; this.faseR = 0; this.pausaJ = 4; this.calla = 0; this.sentir = {}; this.emo = { feliz: 0, tierno: 0, culpa: 0, alerta: 0, busca: 0, duda: 0 }; this.bel = [0, 0]; this.teMiraba = false; this.tic = 0; this.ticL = 0;
+    this.lentoP = 1; this.husmea = 0; this.costado = this.persigue = this.tarasca = this.mareo = 0; this.cosE = this.perE = this.marE = 0; this.alza = 0; this.modoP = 0; this.mez = 0; this.bosteza = this.ranita = this.enrosca = this.bizco = this.patalea = this.almohada = this.huelito = 0; this.ranE = this.enrE = this.almE = this.patE = 0; this.tiraM = 0; this.tirE = 0; this.fz = 0; this.fzE = 0; this.plan = null; this.cansancio = 0; this.faseR = 0; this.pausaJ = 4; this.calla = 0; this.sentir = {}; this.emo = { feliz: 0, tierno: 0, culpa: 0, alerta: 0, busca: 0, duda: 0 }; this.bel = [0, 0]; this.teMiraba = false; this.tic = 0; this.ticL = 0;
   }
   // una emoción que dura unos segundos: feliz, tierno, culpa, alerta
   siente(n, seg = 2.4) { this.sentir[n] = Math.max(this.sentir[n] || 0, this.t + seg); }
@@ -61,8 +61,8 @@ export class Milo {
     // posturas
     const quiereSentar = quieto && q.agachar && q.arriba && !this.forzado; this.juego = hacia(this.juego, this.quiereJuego && quieto ? 1 : 0, 9, dt); this.cava = hacia(this.cava, this.quiereCavar ? 1 : 0, 10, dt); this.panza = hacia(this.panza, this.quierePanza ? 1 : 0, 4.5, dt); const Rv = suave(0, 1, this.juego), Cv = this.cava, Pz = suave(0, 1, this.panza);
     this.sentado = hacia(this.sentado, quiereSentar || this.siempreSentado ? 1 : 0, 9, dt);
-    this.agachado = hacia(this.agachado, (q.agachar || this.forzado) && !quiereSentar && !this.quiereJuego ? 1 : 0, 11, dt);
-    this.arriba = hacia(this.arriba, q.arriba && !q.abajo ? 1 : 0, 9, dt); this.abajo = hacia(this.abajo, q.abajo ? 1 : 0, 8, dt);
+    this.agachado = hacia(this.agachado, (q.agachar || this.forzado) && !quiereSentar && !this.quiereJuego ? 1 : 0, 11 * this.lentoP, dt);
+    this.arriba = hacia(this.arriba, q.arriba && !q.abajo ? 1 : 0, 9, dt); this.abajo = hacia(this.abajo, Math.max(this.husmea, q.abajo ? 1 : 0), 8, dt);
     this.pata = hacia(this.pata, q.pata && quieto && !this.agachado > .5 || (q.pata && quieto) ? 1 : 0, 10, dt);
     this.ladrido += dt; this.sacude += dt;
     // tirar de la soga: patas clavadas en el suelo, cuerpo echado atrás y cabezazos a los lados
@@ -75,7 +75,7 @@ export class Milo {
     // poses de descanso: ranita (patas de atrás estiradas), enroscado, mentón apoyado y patitas que sueñan
     this.ranE = hacia(this.ranE, this.ranita, 5, dt); this.enrE = hacia(this.enrE, this.enrosca, 3, dt); this.almE = hacia(this.almE, this.almohada, 3, dt); this.patE = hacia(this.patE, this.patalea, 6, dt); const Rn = suave(0, 1, this.ranE) * C, enr = this.enrE, bz = this.bosteza, sna = this.patE;
     // de costado (dormido), persiguiendo la cola (el cuerpo se dobla en C) y mareo
-    this.cosE = hacia(this.cosE, this.costado, 3.2, dt); this.perE = hacia(this.perE, this.persigue, 9, dt); this.marE = hacia(this.marE, this.mareo, 5, dt); const Cs = suave(0, 1, Math.abs(this.cosE)), dC = this.cosE < 0 ? -1 : 1, Pq = this.perE, aP = Math.abs(Pq), tum = Math.max(Pz, Cs);
+    this.cosE = hacia(this.cosE, this.costado, 3.2 * lerp(this.lentoP, 1, .25), dt); this.perE = hacia(this.perE, this.persigue, 9 * (this.lentoP < 1 ? .22 : 1), dt); this.marE = hacia(this.marE, this.mareo, 5, dt); const Cs = suave(0, 1, Math.abs(this.cosE)), dC = this.cosE < 0 ? -1 : 1, Pq = this.perE, aP = Math.abs(Pq), tum = Math.max(Pz, Cs);
     // ritmo del paso
     const cp = this.c.paso, zancada = lerp((.155 + vr * .10) * cp.z, .47, corre) * K, duty = lerp(.62, .40, corre);
     this.fase = (this.fase + (this.vel < -.02 ? -1 : 1) * Math.max(v, Math.abs(this.giro) * .07 * K) / zancada * dt + 1) % 1; const f = this.fase, dosPi = Math.PI * 2;
