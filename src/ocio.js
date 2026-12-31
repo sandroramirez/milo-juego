@@ -18,7 +18,7 @@ export class Ocio {
   actualizar(dt, t, juega) {
     const m = this.his.yo; if (this.yo && this.yo !== m) this.fin(); const h_ = this.his; if (h_.paso !== this.paso) { this.paso = h_.paso; this.fin(); } if (!this.activo && (h_.hablando > 0 || h_.cola.length)) this.t = Math.min(this.t, 4); if (!juega || !this.libre()) { this.yo = m; this.fin(); this.k += (0 - this.k) * Math.min(1, dt * 4); return; } this.yo = m; this.t += dt; if (this.t < 8) { this.k += (0 - this.k) * Math.min(1, dt * 4); return; }
     if (!this.activo) { this.activo = true; this.empieza('mira'); this.sig = 19 + Math.random() * 3; } this.k += (1 - this.k) * Math.min(1, dt * .9); m.mirar = null; m.ladeaM = 0;
-    if (!this.g || this.g.fin) { if (this.t > 60) this.empieza('siesta'); else if (this.t > this.sig) this.empieza(this.elige()); else if (!this.g) this.empieza('espera'); }
+    if (!this.g || this.g.id === 'espera') { if (this.t > 60) this.empieza('siesta'); else if (this.t > this.sig) this.empieza(this.elige()); else if (!this.g) this.empieza('espera'); }
     const g = this.g; g.t += dt; this[g.id](g.t, dt, t, m, g);
   }
   empieza(id) { const m = this.yo; if (this.g && this.g.id !== 'mira' && this.g.id !== 'espera') { m.quierePanza = 0; m.bosteza = m.ranita = m.bizco = 0; } this.g = { id, t: 0, u: {} }; }
