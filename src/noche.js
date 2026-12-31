@@ -38,7 +38,7 @@ export class Noche {
       vec4 v=viewMatrix*vec4(p,1.);zz=-v.z;gl_Position=projectionMatrix*v;gl_PointSize=min(px*c.x*mix(1.,1.0,e)/max(.25,-v.z),220.);o=vec4(co,bl*en*c.y*ap*(1.+gala*e*.55));}`);
     this.mP = mat(`${cab}attribute vec4 a,c;attribute float s;uniform float T;void main(){vec4 v=viewMatrix*vec4(a.xyz,1.);zz=-v.z;gl_Position=projectionMatrix*v;gl_PointSize=min(px*s/max(.25,-v.z),300.);float f=a.w*6.283;o=vec4(c.rgb,c.a*(.90+.07*sin(T*7.+f*3.)+.05*sin(T*13.+f*7.)));}`);
     // faroles, velas, galletitas y ojos: se actualizan a mano
-    const N = this.nP = 300, g = this.gP = new THREE.BufferGeometry(); this.P = []; for (const [n, k] of [['a', 4], ['c', 4], ['s', 1]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(N * k), k)); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); const p = new THREE.Points(g, this.mP); p.frustumCulled = false; this.esc.add(p);
+    const N = this.nP = 380, g = this.gP = new THREE.BufferGeometry(); this.P = []; for (const [n, k] of [['a', 4], ['c', 4], ['s', 1]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(N * k), k)); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); const p = new THREE.Points(g, this.mP); p.frustumCulled = false; this.esc.add(p);
   }
   // luz pequeña: devuelve su ficha para moverla o apagarla
   punto(p, color = [1, .62, .24], s = 90, k = 0) { const q = { p: p.clone(), c: color, s, k, m: k, f: Math.random(), v: 4 }; this.P.push(q); return q; }
