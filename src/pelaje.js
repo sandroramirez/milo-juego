@@ -1,6 +1,7 @@
 // Pelo corto: capas finas sobre la piel, con cada pelo peinado hacia atrás y hacia abajo.
 import * as THREE from 'three';
 import { gestos, nuevos } from './gesto.js';
+import { lengua } from './lengua.js';
 const comun = E => /* glsl */`
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
@@ -14,13 +15,15 @@ outgoingLight+=directionalLights[0].color*lz*vPelo*smoothstep(.72,.97,length(T0)
 `;
 export function vestir(raiz, { capas = 10, largo = .0042, escala = 1 } = {}) {
   const COMUN = comun(escala), F = (980 / Math.sqrt(escala)).toFixed(1), zc = escala > 1 ? '.46' : '.29', yp = (.05 * escala).toFixed(3);
-  const nuevas = [], mats = [], U = raiz.userData.gesto = nuevos();
+  let len, men; const nuevas = [], mats = [], U = raiz.userData.gesto = nuevos();
   raiz.traverse(o => {
     if (!o.isSkinnedMesh) return; const m = o.material;
     m.vertexColors = true; o.receiveShadow = true; m.envMapIntensity = .60; if (m.map) m.map.anisotropy = 8;
     if (m.name === 'ojo') { const e = o.material = new THREE.MeshPhysicalMaterial({ map: m.map, roughness: .08, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.5 });
       e.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=1.25;').replace('#include <opaque_fragment>', `vec3 rv=reflect(-normalize(vViewPosition),normalize(vNormal));outgoingLight+=vec3(1.,.96,.9)*(1.2*smoothstep(.950,.970,dot(rv,normalize(vec3(-.42,.68,.60))))+.28*smoothstep(.972,.985,dot(rv,normalize(vec3(.50,-.25,.83)))));\n#include <opaque_fragment>`); }; return; }
+    if (m.name === 'lengua') { len = o; return; }
     if (m.name === 'humedo') { m.roughness = .25; return; } if (m.name === 'unas') { m.roughness = .28; return; } if (m.name === 'bigote') { o.castShadow = o.receiveShadow = false; return; }
+    if (/^mandib/.test(o.name)) men = o;
     if (!/^pelaje/.test(m.name)) return; const pelo = !/^mandib/.test(o.name);
     const base = m.clone(); base.roughness = .56; base.normalScale.multiplyScalar(.85); o.material = base; base.onBeforeCompile = s => { gestos(s, U, escala);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPeine;varying float vPelo;' + COMUN).replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\nvec3 pn=peine(normalize(normal),position);\n#ifdef USE_SKINNING\npn=(skinMatrix*vec4(pn,0.)).xyz;\n#endif\nvPeine=normalMatrix*pn;vPelo=color.a;');
@@ -42,6 +45,7 @@ export function vestir(raiz, { capas = 10, largo = .0042, escala = 1 } = {}) {
     fm.customProgramCacheKey = () => 'pelo' + escala + '_' + largo;
     const f = new THREE.SkinnedMesh(g, fm); f.name = 'pelo_' + o.name; f.bind(o.skeleton, o.bindMatrix); f.frustumCulled = false; f.receiveShadow = true; f.renderOrder = 2; nuevas.push([o, f]); mats.push(fm);
   });
+  if (len) lengua(len, len.material = len.material.clone(), U, escala, men);
   for (const [o, f] of nuevas) { f.position.copy(o.position); f.quaternion.copy(o.quaternion); f.scale.copy(o.scale); o.parent.add(f); }
   return { mallas: nuevas.map(n => n[1]), total: capas, capas(n) { for (const [, f] of nuevas) { f.geometry.instanceCount = n; f.visible = n > 0; } } };
 }

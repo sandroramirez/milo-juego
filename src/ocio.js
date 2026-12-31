@@ -19,19 +19,19 @@ export class Ocio {
   }
   fin() {
     const dormia = this.activo && this.g?.id === 'siesta' && this.g.listo && this.yo.C > .3 && !this.his.bloqueo && this.his.yo === this.yo; if (dormia) { const lado = Math.abs(this.yo.cosE) > .3; this.desp = { t: 0, D: lado ? 1.15 : .85, m: this.yo, lado }; }
-    if (!this.activo) { this.t = 0; return; } const m = this.yo, h = this.his; m.siempreSentado = false; m.quierePanza = 0; m.duerme = false; m.cierraOjos = 0; m.bosteza = m.ranita = m.enrosca = m.bizco = m.patalea = m.costado = m.persigue = m.tarasca = m.mareo = m.husmea = m.huelito = 0; m.lentoP = 1; m.forzado = false; m.mirar = null; m.ladeaM = 0; if (this.g?.id === 'cola') m.giro = 0;
+    if (!this.activo) { this.t = 0; return; } const m = this.yo, h = this.his; m.siempreSentado = false; m.quierePanza = 0; m.duerme = false; m.cierraOjos = 0; m.bosteza = m.ranita = m.enrosca = m.bizco = m.patalea = m.costado = m.persigue = m.tarasca = m.mareo = m.husmea = m.huelito = m.alzaCab = 0; m.lentoP = 1; m.forzado = false; m.mirar = null; m.ladeaM = 0; if (this.g?.id === 'cola') m.giro = 0;
     if (h.siesta) { const o = h.siesta; h.siesta = null; o.p.almohada = 0; o.p.patalea = 0; o.para(); o.encara = null; if (dormia && o.p.duerme) { o.p.duerme = false; o.p.cierraOjos = .5; this.tarda = { o, t: .9 }; } else { o.postura(); } } this.mari.o.visible = false; this.g = null; this.anda = false; this.activo = false; this.his.quietud = false; this.t = 0; this.sig = 0; this.yaw = null;
   }
   actualizar(dt, t, juega) {
     this.subeZ(dt); if (this.tarda && (this.tarda.t -= dt) < 0) { const o = this.tarda.o; this.tarda = null; if (!this.his.bloqueo && !o.ruta.length) { o.postura(); o.p.sacudir(); this.vaA = null; this.aparta(this.his.yo, true); } o.p.cierraOjos = 0; } if (this.desp) this.despierta(dt);
-    const m = this.his.yo; if (this.yo && this.yo !== m) this.fin(); const h_ = this.his; if (h_.paso !== this.paso) { this.paso = h_.paso; this.fin(); } if (!this.activo && (h_.hablando > 0 || h_.cola.length)) this.t = Math.min(this.t, 4); if (!juega || !this.libre()) { this.yo = m; this.fin(); this.k += (0 - this.k) * Math.min(1, dt * 1.7); return; } this.yo = m; this.t += dt; if (this.t < 8) { this.k += (0 - this.k) * Math.min(1, dt * 1.7); return; }
-    if (!this.activo) { this.activo = true; this.vaA = null; this.empieza('mira'); this.sig = 19 + Math.random() * 3; } this.k += (1 - this.k) * Math.min(1, dt * .9); m.mirar = null; m.ladeaM = 0; this.his.quietud = true; this.aparta(m);
-    if (!this.g || this.g.id === 'espera') { if (this.t > 60) this.empieza('siesta'); else if (this.t > this.sig) this.empieza(this.elige()); else if (!this.g) this.empieza('espera'); }
+    const m = this.his.yo; if (this.yo && this.yo !== m) this.fin(); const h_ = this.his; if (h_.paso !== this.paso) { this.paso = h_.paso; this.fin(); } if (!this.activo && (h_.hablando > 0 || h_.cola.length)) this.t = Math.min(this.t, 5); if (!juega || !this.libre()) { this.yo = m; this.fin(); this.k += (0 - this.k) * Math.min(1, dt * 1.7); return; } this.yo = m; this.t += dt; if (this.t < 9.6) { this.k += (0 - this.k) * Math.min(1, dt * 1.7); return; }
+    if (!this.activo) { this.activo = true; this.vaA = null; this.empieza('mira'); this.sig = 23 + Math.random() * 3.5; } this.k += (1 - this.k) * Math.min(1, dt * .9); m.mirar = null; m.ladeaM = 0; this.his.quietud = true; this.aparta(m);
+    if (!this.g || this.g.id === 'espera') { if (this.t > 72) this.empieza('siesta'); else if (this.t > this.sig) this.empieza(this.elige()); else if (!this.g) this.empieza('espera'); }
     const g = this.g; g.t += dt; this[g.id](g.t, dt, t, m, g);
   }
   empieza(id) { const m = this.yo; this.plano = PLANO[id] || PLANO.mira; this.yaw = null; if (id === 'siesta' && this.despeje) { const y = this.yawAhora(); let mejor = -1; for (const e of [0, .45, -.45, .9, -.9, 1.4, -1.4, 2, -2, 2.7]) { const d = this.despeje(y + e, 1.7) - Math.abs(e) * .06; if (d > mejor + .12) { mejor = d; this.yaw = y + e; } } } if (this.g && this.g.id !== 'mira' && this.g.id !== 'espera') { m.quierePanza = 0; m.bosteza = m.ranita = m.bizco = m.persigue = m.tarasca = m.mareo = 0; this.anda = false; } this.g = { id, t: 0, u: {} }; }
   una(g, k) { return g.u[k] ? false : (g.u[k] = 1); }
-  acaba(g, seg = 9) { this.g = null; this.sig = this.t + seg + Math.random() * 4; }
+  acaba(g, seg = 10.8) { this.g = null; this.sig = this.t + seg + Math.random() * 4.8; }
   elige() {
     const h = this.his, m = this.yo, G = m.c.k > 1, fuera = h.enParque || m.pos.z > 3, L = ['cola', 'ranita', 'estira', 'panza', 'invita']; if (fuera && !G) L.push('sigue', 'sigue'); if (fuera && !h.enParque && this.flor(m)) L.push('huele', 'huele');
     const op = L.filter(x => !this.ult.includes(x)), e = op[Math.random() * op.length | 0]; this.ult.push(e); if (this.ult.length > 3) this.ult.shift(); return e;
@@ -59,9 +59,17 @@ export class Ocio {
   invita(T, dt, t, m, g) { m.siempreSentado = false; m.quiereJuego = T > .3 && T < 4.4 ? 1 : 0; m.mirar = this.cam.position; m.siente('feliz', .3); for (const [k, q] of [['a', 1.3], ['b', 1.75], ['c', 3.4]]) if (T > q && this.una(g, k)) { m.ladrar(); this.son.ladrido(.8, null, m.c.k > 1); } if (T > 5.4) this.acaba(g); }
   // una mariposa da vueltas, se le posa en la nariz y… achís
   sigue(T, dt, t, m, g) {
-    const M = this.mari, n = m.punto('head', 0, .0165, .126, this.v)/* arriba del hocico, justo detrás de la trufa */, q = this.w, a = t * 1.5; m.siempreSentado = true; const aire = suave(7.4, 6.2, T) + suave(9.6, 10.6, T); q.set(m.pos.x + Math.sin(m.rumbo + Math.sin(a) * .9) * .46, m.pos.y + .34 + Math.sin(t * 2.3) * .07 + suave(9.6, 12, T) * .9, m.pos.z + Math.cos(m.rumbo + Math.sin(a) * .9) * .46);
-    if (this.una(g, 'a')) { M.p.copy(q).add(V(1.2, .9, .4)); M.o.visible = true; } const quieta = T > 7.4 && T < 9.6; if (quieta) M.p.copy(n); else M.p.lerp(q.lerp(n, 1 - clamp(aire)), 1 - Math.exp(-dt * (T > 6 ? 7 : 3))); M.o.position.copy(M.p); M.o.rotation.y = quieta ? m.rumbo + Math.PI : a + Math.sin(t * 3); const al = quieta ? .9 + Math.sin(t * 2.2) * .35 : Math.sin(t * 27) * 1.05; M.A.rotation.z = al; M.B.rotation.z = -al;
-    m.jadeo = 0; if (T > .6 && T < 11.4) m.mirar = M.p; m.bizco = quieta ? suave(7.5, 7.9, T) : 0; if (T > 9.45 && this.una(g, 'b')) this.achis(m); if (T > 12) { M.o.visible = false; this.acaba(g); }
+    const M = this.mari, K = m.c.k, n = m.punto('head', 0, .0165, .126, this.v)/* arriba del hocico, justo detrás de la trufa */, q = this.w, a = t * 1.5, fx = Math.sin(m.rumbo), fz = Math.cos(m.rumbo); m.siempreSentado = true; m.jadeo = 0;
+    q.set(m.pos.x + Math.sin(m.rumbo + Math.sin(a) * .9) * .46, m.pos.y + .36 + Math.sin(t * 2.3) * .07, m.pos.z + Math.cos(m.rumbo + Math.sin(a) * .9) * .46); if (this.una(g, 'a')) { M.p.copy(q).add(V(1.2, .9, .4)); M.o.visible = true; }
+    const quieta = T > 7.4 && T < 9.7; let vel = 3; m.tarasca = 0; m.alzaCab = 0;
+    if (T > 6.2 && T < 7.4) { q.lerp(n, suave(6.2, 7.4, T)); vel = 8; }
+    // se le escapa hacia arriba y él estira el cuello para atraparla: dos mordiscos al aire
+    if (T >= 9.7 && T < 13.0) { const huye = suave(10.95, 11.1, T) * suave(11.7, 11.4, T) + suave(12.25, 12.4, T); q.set(n.x + fx * .045 + Math.sin(t * 5) * .015, n.y + .055 + huye * .15, n.z + fz * .045 + Math.cos(t * 4.3) * .015); vel = huye > .1 ? 16 : 7; }
+    if (T >= 13.0) { q.set(m.pos.x + fx * (.5 + (T - 13) * .5), m.pos.y + .55 + (T - 13) * .42, m.pos.z + fz * (.5 + (T - 13) * .5)); vel = 3; }
+    if (quieta) M.p.copy(n); else M.p.lerp(q, 1 - Math.exp(-dt * vel)); M.o.position.copy(M.p); M.o.rotation.y = quieta ? m.rumbo + Math.PI : a + Math.sin(t * 3); const al = quieta ? .9 + Math.sin(t * 2.2) * .35 : Math.sin(t * 27) * 1.05; M.A.rotation.z = al; M.B.rotation.z = -al;
+    if (T > .6 && T < 15.2) m.mirar = M.p; m.bizco = quieta ? suave(7.5, 7.9, T) : 0; if (T > 9.55 && this.una(g, 'b')) this.achis(m);
+    for (const [c, alto] of [[10.6, .55], [11.9, .85]]) { const u = (T - c) / .5; if (u > -.6 && u < 1.5) m.alzaCab = Math.max(m.alzaCab, alto * suave(-.6, .4, u) * suave(1.5, .95, u)); if (u > 0 && u < .92) m.tarasca = u < .7 ? suave(0, .55, u) : 1 - (u - .7) / .22; if (u > .9 && this.una(g, 'q' + c)) this.son.clac?.(); }
+    if (T > 13.4 && T < 15) m.ladeaM = .25; if (T > 15.6) { M.o.visible = false; this.acaba(g); }
   }
   achis(m) { this.son.estornudo(); m.ladrido = 0; m.cierra = 1; m.incV -= .5; }
   flor(m) { const j = this.his.cap2?.j; if (!j?.fl || j.onda < 8) return null; let b = null, d = 1; for (const f of j.fl) { const e = Math.hypot(f[0] - m.pos.x, f[1] - m.pos.z); if (f[2] < 1.0 && e > .42 && e < d) { d = e; b = f; } } return b; }

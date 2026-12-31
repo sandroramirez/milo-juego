@@ -6,7 +6,7 @@ const MILO = { ci: [.0165, .3415, .3185, .0090, .0048], ce: [.0330, .3350, .3070
 const TYR = { ci: [.0340, .6920, .5060, .0190, .0140], ce: [.0680, .6830, .4920, .0165, .0055], ojo: [.6670, .6830], la: [.0690, .5800, .4800, .0240, .0100], be: [.0560, .5620, .5480, .0270, .0070], na: [0, .6225, .6290, .0250, .0028],
   eje: [-.18, .12, .420], co: [.045, .150, .270, .350, .0068], pa: [-.150, .110, .500, .400, .0058] };
 const f = v => v.toFixed(5), v3 = a => `vec3(${f(a[0])},${f(a[1])},${f(a[2])})`;
-export const nuevos = () => ({ uCI: { value: new THREE.Vector2() }, uCE: { value: new THREE.Vector2() }, uLabio: { value: new THREE.Vector2() }, uBelfo: { value: new THREE.Vector2() }, uNariz: { value: new THREE.Vector2() }, uAire: { value: new THREE.Vector2() }, uPiel: { value: new THREE.Vector2() } });
+export const nuevos = () => ({ uCI: { value: new THREE.Vector2() }, uCE: { value: new THREE.Vector2() }, uLabio: { value: new THREE.Vector2() }, uBelfo: { value: new THREE.Vector2() }, uNariz: { value: new THREE.Vector2() }, uAire: { value: new THREE.Vector2() }, uPiel: { value: new THREE.Vector2() }, uLengua: { value: 0 } });
 export function gestos(s, u, escala) {
   const D = escala > 1 ? TYR : MILO; Object.assign(s.uniforms, u);
   // bulto(): empuja la piel alrededor de un punto y corrige la normal, para que se marquen el pliegue y la sombra
