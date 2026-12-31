@@ -19,6 +19,7 @@ import { Fase2 } from './fase2.js';
 import { Ocio } from './ocio.js';
 import { globo } from './cosas.js';
 import { Anio } from './anio.js';
+import { aparece } from './humanos.js';
 import { portadaAnio } from './portada_anio.js';
 import { clone as clona } from '../lib/SkeletonUtils.js';
 { // sombras sin trama de puntos: más muestras y siempre en el mismo lugar
@@ -38,7 +39,7 @@ async function arranca() {
   const E = new THREE.Scene(); E.background = new THREE.Color(0x20283a); const cam = new THREE.PerspectiveCamera(46, 1, .03, 30);
   const L = new GLTFLoader().register(p => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'imagenes_simples' }; }), glb = async n => L.parseAsync(await baja(n), '');
   const [gm, gc, ga, datos, luza, luzb, afuera, puerta] = await Promise.all([glb('milo.glb'), glb('casa.glb'), glb('abuela.glb'), fetch(A + 'casa.json').then(r => r.json()), textura('luz_apagada.jpg'), textura('luz_feliz.jpg'), textura('afuera.jpg'), textura('puerta.jpg')]);
-  viste(ga.scene); gc.scene.getObjectByName('abuela').add(ga.scene);
+  viste(ga.scene); aparece(ga.scene); gc.scene.getObjectByName('abuela').add(ga.scene);
   const mundo = new Mundo(E, gc, datos, { luza, luzb, afuera, puerta }), molde = clona(gm.scene), milo = new Milo(gm), pelo = vestir(gm.scene, { capas: 5, largo: .0019 }); E.add(milo.grupo);
   // luces vivas: solo para Milo, la abuela y los objetos
   const sol = new THREE.DirectionalLight(0xffffff, 1), cielo = new THREE.HemisphereLight(0xffffff, 0x8a7a68, .5), relleno = new THREE.DirectionalLight(0xffffff, .5); E.add(relleno, relleno.target); sol.castShadow = true; sol.shadow.mapSize.setScalar(movil ? 1024 : 2048); Object.assign(sol.shadow.camera, { left: -.75, right: .75, top: .75, bottom: -.75, near: .3, far: 5 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .004; sol.shadow.radius = movil ? 3 : 6; E.add(sol, sol.target, cielo);

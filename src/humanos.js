@@ -30,3 +30,12 @@ export function detalla(m, tipo) {
   };
 }
 export const detallaTodo = (raiz, fuerza = null) => raiz.traverse(o => { if (o.isMesh && !o.material.lightMap) detalla(o.material, fuerza || tipoDe(o.material)); });
+
+// la abuela de verdad aparece desde los pies, hilada en luz dorada, dentro de la silueta del recuerdo
+export const APARECE = { value: 9 };
+export function aparece(raiz) {
+  const v = new Set(); raiz.traverse(o => { if (o.isMesh) v.add(o.material); }); for (const m of v) { if (m.userData.apa) continue; m.userData.apa = 1; const antes = m.onBeforeCompile, clave = m.customProgramCacheKey(), propia = m.userData.det; m.customProgramCacheKey = () => 'apa' + (propia ? clave : '');
+    m.onBeforeCompile = (s, R) => { antes?.call(m, s, R); s.uniforms.uApa = APARECE; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vApa;').replace('#include <project_vertex>', '#include <project_vertex>\nvApa=(modelMatrix*vec4(transformed,1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vApa;uniform float uApa;float hA(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float nA(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hA(i),hA(i+vec3(1,0,0)),f.x),mix(hA(i+vec3(0,1,0)),hA(i+vec3(1,1,0)),f.x),f.y),mix(mix(hA(i+vec3(0,0,1)),hA(i+vec3(1,0,1)),f.x),mix(hA(i+vec3(0,1,1)),hA(i+vec3(1,1,1)),f.x),f.y),f.z);}')
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat bA=0.;if(uApa<2.){float q=vApa.y*.62+nA(vApa*15.)*.22+nA(vApa*55.)*.08+fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*.13;if(q>uApa)discard;bA=smoothstep(uApa-.24,uApa,q);}').replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(1.5,.86,.34),bA*.8);\n#include <opaque_fragment>'); }; }
+}
