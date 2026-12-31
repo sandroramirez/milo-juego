@@ -6,7 +6,7 @@ def f(q):
     j.foto(f'ny_{q}')
 j.js("__milo.his.son.iniciar;0");j.g.click('#jugar');j.g.evaluate("()=>__milo.entraAnio(2027)")
 P=lambda s:j.pasos(int(s*30),1/30)
-P(3.2);print("borde",j.js("__milo.his.fase.borde"));f('a');P(3);f('b');P(5.2);print(j.js("__milo.his.paso"));f('c')
+P(3.2);print("borde",j.js("__milo.his.fase.borde"));f('a');P(3);f('b');P(14.8);print(j.js("__milo.his.paso"));f('c')
 VA="""(()=>{const g=__milo,m=g.milo,F=g.his.fase;let i=0;const T=(x,z)=>{const a=Math.atan2(x-m.pos.x,z-m.pos.z);m.rumbo=a;m.pos.x+=Math.sin(a)*.045;m.pos.z+=Math.cos(a)*.045};const q0=%s;while(i++<900&&!(%s)){const q=%s;if(q)T(q.x,q.z);g.paso(1/30)}return [i,g.his.paso,F.comidas,+m.pos.x.toFixed(2),+m.pos.z.toFixed(2)]})()"""
 print(j.js(VA%('0',"g.his.paso==='f-anio2'","F.maleta.position")));P(.6);f('d')
 print(j.js(VA%('0',"F.v>2||g.his.paso!=='f-anio2'","F.guia.p")));f('e')

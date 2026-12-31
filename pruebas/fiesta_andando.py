@@ -13,7 +13,7 @@ paso=lambda:E("__milo.his.paso")
 def di(*a):print(*a,flush=True)
 entra({'milo.avance':'fiesta'});E("window.__T=0;const p=__milo.paso;__milo.paso=d=>{__T++;return p(d)};0")
 oler="(()=>{B.post({abajo:1});B.espera(65);B.post();B.espera(5);const f=__milo.his.fase;return (f.esc?.id||'')+'/'+(f.nariz?.id||'')+'/'+(f.g?'gag'+f.g.i:'')})()"
-fin_esc="B.hasta(()=>!__milo.his.fase.esc&&!__milo.his.fase.g,2900)"
+fin_esc="B.hasta(()=>!__milo.his.fase.esc&&!__milo.his.fase.g,3400)"
 E("B.espera(240);0");di('escape: puerta cerrada',E("B.ir(1.7,3.2,.3,1,400)"))
 di('pelota',E("B.ir(__milo.mundo.pelota.position.x+.3,__milo.mundo.pelota.position.z+.35,.28,.6)"),E(f"(()=>{{const p=__milo.mundo.pelota.position;B.ir(p.x,p.z,.46,.5);return {oler}}})()"))
 # mezclas malas: las cinco bromas
