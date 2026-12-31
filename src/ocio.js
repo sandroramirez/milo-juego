@@ -100,7 +100,7 @@ export class Ocio {
   }
   // letras Z que suben despacio desde la cabeza
   zetas(m) { this.zs.forEach((z, i) => { z.t = -i * .75; z.p.copy(m.punto('head', 0, 0, .04 * m.c.k, this.v)); }); }
-  subeZ(dt) { for (const z of this.zs) { if (z.t === null) continue; if (!this.activo || this.g?.id !== 'siesta') { z.t = null; z.s.visible = false; continue; } z.t += dt; const u = z.t / 2.6; z.s.visible = u > 0 && u < 1; if (u >= 1) z.t = null; else if (u > 0) { z.s.position.set(z.p.x + Math.sin(z.t * 2.2) * .03, z.p.y + .10 + u * .34, z.p.z); z.s.scale.setScalar(.045 + u * .055); z.s.material.opacity = suave(0, .15, u) * suave(1, .6, u) * .9; } } }
+  subeZ(dt) { for (const z of this.zs) { if (z.t === null) continue; if (!this.zz && (!this.activo || this.g?.id !== 'siesta')) { z.t = null; z.s.visible = false; continue; } z.t += dt; const u = z.t / 2.6; z.s.visible = u > 0 && u < 1; if (u >= 1) z.t = null; else if (u > 0) { z.s.position.set(z.p.x + Math.sin(z.t * 2.2) * .03, z.p.y + .10 + u * .34, z.p.z); z.s.scale.setScalar(.045 + u * .055); z.s.material.opacity = suave(0, .15, u) * suave(1, .6, u) * .9; } } }
   mirA = V();
   // el hermano que puedes mover sin romper nada
   socio(m) { const h = this.his; let o = null; if (/^f-/.test(h.paso)) return null; if (h.enParque) { const c = h.cap3; if (c.puede && !c.modo && !c.espera) o = c.wo; } else if (h.paso === 'j-fin' && m.pos.z > 3) o = h.cap2.b; return !o || o.p === m || o.p.enAire ? null : o; }
