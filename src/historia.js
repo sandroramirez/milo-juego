@@ -8,7 +8,7 @@ export class Historia {
   constructor(m) {
     Object.assign(this, m); this.paso = 'inicio'; this.t = 0; this.tp = 0; this.alegria = 0; this.meta = 0; this.nGalletas = 0; this.senales = [0, 0, 0]; this.bien = 0; this.veces = 0; this.suelta = true; this.trucos = {}; this.cola = []; this.fin = false; this.olio = 0; this.halladas = new Set();
     const g = n => this.mundo.g.getObjectByName(n); this.ab = { cab: g('a_cabeza'), bra: g('a_brazo'), ant: g('a_antebrazo'), tel: g('a_telefono'), raiz: g('abuela') }; this.rostro = new Cara(this.ab.raiz); this.cara('seria');
-    this.pose = { b: 0, a: 0, bz: 0, cy: 0, cp: .42 }; this.quiereP = { b: 0, a: 0, bz: 0 }; this.atiende = false; this.brillo = new THREE.PointLight(0x9cc4ff, .5, 1.1, 2); this.brillo.position.set(0, .06, -.02); this.ab.tel.add(this.brillo);
+    this.pose = { b: 0, a: 0, bz: 0, cy: 0, cp: .42 }; this.quiereP = { b: 0, a: 0, bz: 0 }; this.atiende = false; this.brillo = new THREE.PointLight(0x9cc4ff, .5, 1.1, 2); this.escena.add(this.brillo); this.ab.tel.updateWorldMatrix(true, false); this.ab.tel.localToWorld(this.brillo.position.set(0, .06, -.02));
     this.premio = new THREE.Mesh(this.mundo.gGalleta, this.mundo.mGalleta); this.premio.visible = false; this.ab.ant.add(this.premio); this.premio.position.set(-.036, .020, .278); this.vuelo = null;
     this.frente = this.mundo.silla.clone().addScaledVector(this.mundo.frente, 1.35);
     this.rastros = []; this.olores(); this.control.alLadrar = () => this.ladrar();
@@ -80,6 +80,7 @@ export class Historia {
     M.alegria = Math.min(1, .28 + this.alegria * .8 + (mirando ? .18 : 0) + (M.mastica > 0 ? .4 : 0)); M.jadeo = hacia(M.jadeo, (this.alegria > .5 || M.vel > 1.4) && !M.llevando && M.mastica < 0 && M.N < .3 && M.ladrido > .5 ? 1 : 0, 3, dt);
     const br = this.cap2 && this.paso.startsWith('j-') && this.cap2.d(this.cap2.b.pos) < 3 && M.N < .3 ? this.cap2.b.p : null;
     M.mirar = br ? br.punto('head', 0, 0, .08, this._v ||= V()) : (enF ? M.pos.z < 2.4 && d < 2.2 && M.N < .3 : d < 2.6) && !/^[jp]-/.test(this.paso) && this.paso !== 'oler' && this.paso !== 'inicio' ? (this.premio.visible ? this.premio.getWorldPosition(this._v ||= V()) : this.ab.cab.getWorldPosition(this._v ||= V())) : null; M.ladeaM = this.hablando > 0 && d < 2.6 ? Math.sin(t * .8) > .2 ? .26 : -.20 : 0;
+    if (this.brillo.intensity > 0) { this.ab.tel.updateWorldMatrix(true, false); this.ab.tel.localToWorld(this.brillo.position.set(0, .06, -.02)); }
     if (enF) this.fase.actualizar(dt, t);
     if (M.llevando === 'correa') { const c = W.correa; c.position.copy(M.punto('head', 0, -.052, .100)); c.rotation.set(.2, M.rumbo + 1.57, .15); }
   }

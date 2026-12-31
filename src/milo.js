@@ -10,7 +10,7 @@ const t1 = V(), t2 = V(), t3 = V(), t4 = V(), q1 = Q(), q2 = Q(), q3 = Q();
 
 export class Milo {
   constructor(gltf, forma = {}) {
-    this.c = { k: 1, sentar: .098, agachar: .066, cab: .335, atras: .055, pieS: .105, corvS: 1.18, anchoS: .022, ojosY: .30, boca: [0, -.026, .128], nariz: [0, -.036, .150], oreja: 1, orejaG: 0, paso: { z: .88, v: .85, k: 420, p: .55, a: 1.05, b: 1.1 }, cuelloC: [.62, .30, -.72], olerN: [.82, .30, .66], cola: 1, reposo: 0, panzaY: .070, ...forma };
+    this.c = { k: 1, sentar: .098, agachar: .066, cab: .335, atras: .055, pieS: .105, corvS: 1.18, anchoS: .022, ojosY: .30, boca: [0, -.026, .128], nariz: [0, -.036, .150], sac: { d: 1.45, w: 41 }, oreja: 1, orejaG: 0, paso: { z: .88, v: .85, k: 420, p: .55, a: 1.05, b: 1.1 }, cuelloC: [.62, .30, -.72], olerN: [.82, .30, .66], cola: 1, reposo: 0, panzaY: .070, ...forma };
     this.grupo = new THREE.Group();
     this.modelo = gltf.scene; this.grupo.add(this.modelo);
     this.modelo.updateMatrixWorld(true);
@@ -37,7 +37,7 @@ export class Milo {
   // una emoción que dura unos segundos: feliz, tierno, culpa, alerta
   siente(n, seg = 2.4) { this.sentir[n] = Math.max(this.sentir[n] || 0, this.t + seg); }
   ladrar() { this.ladrido = 0; this.siente('alerta', .7); }
-  sacudir() { this.sacude = 0; }
+  sacudir() { this.sacude = 0; this.alSacudir?.(this); }
   gira(n, eje, a) { this.H[n].d.multiply(q1.setFromAxisAngle(eje, a)); }
   // dos huesos: a->codo->objetivo
   dosHuesos(n1, n2, objetivo, polo, fin) {
@@ -67,7 +67,9 @@ export class Milo {
     this.ladrido += dt; this.sacude += dt;
     const S = suave(0, 1, this.sentado), C = suave(0, 1, this.agachado) * (1 - S), N = suave(0, 1, this.abajo), U = suave(0, 1, this.arriba), Pt = suave(0, 1, this.pata);
     const tw0 = suave(.35, .7, vr), corre = this.corE = hacia(this.corE || 0, suave(.75, 1.5, vr), 12, dt), anda = this.andE = hacia(this.andE || 0, suave(.03, .25, Math.max(v, Math.abs(this.giro) * .10)), 16, dt);
-    const lad = this.ladrido < .34 ? Math.sin(Math.PI * clamp(this.ladrido / .30)) : 0, sac = this.sacude < .95 ? Math.sin(this.sacude * 48) * Math.sin(Math.PI * this.sacude / .95) : 0;
+    const lad = this.ladrido < .34 ? Math.sin(Math.PI * clamp(this.ladrido / .30)) : 0, cs = this.c.sac, onda = (del, des = 0) => { const u = (this.sacude - del) / (cs.d - .40); return u > 0 && u < 1 ? Math.sin((this.sacude - del) * cs.w - des) * Math.pow(Math.sin(Math.PI * Math.pow(u, .8)), .75) : 0; };
+    // la sacudida nace en la cabeza y corre hasta la cola: cada parte gira un poco después que la anterior
+    const sC = onda(0), sT = onda(.11), sP = onda(.25), sE = this.sacude < cs.d ? suave(0, .16, this.sacude) * suave(cs.d, cs.d - .3, this.sacude) : 0;
     // ritmo del paso
     const cp = this.c.paso, zancada = lerp((.155 + vr * .10) * cp.z, .47, corre) * K, duty = lerp(.62, .40, corre);
     this.fase = (this.fase + (this.vel < -.02 ? -1 : 1) * Math.max(v, Math.abs(this.giro) * .07 * K) / zancada * dt + 1) % 1; const f = this.fase, dosPi = Math.PI * 2;
@@ -85,18 +87,18 @@ export class Milo {
     this.aire = [honda * fuerza * (1 - this.jadE * .45) + corta * this.jadE * .55 + huele, Math.sin(this.faseR - .5) * fuerza * (1 - this.jadE * .4) + Math.sin(t * 13 / Math.pow(K, .2) - .9) * this.jadE * .75 + huele];
     // cuerpo
     for (const b of this.lista) { b.d.identity(); b.abs = false; }
-    const resp = this.aire[0] * .0008 * K + this.res - Math.abs(this.apoyo) * .0022 * K * (1 - anda) - this.prep * .012 * K - Math.abs(this.inc) * .05 * K;
+    const resp = this.aire[0] * .0008 * K + this.res - Math.abs(this.apoyo) * .0022 * K * (1 - anda) - this.prep * .012 * K - sE * .009 * K - Math.abs(this.inc) * .05 * K;
     const bote = anda * lerp((.5 - .5 * Math.cos(f * dosPi * 2)) * .0085 * cp.b, Math.sin(f * dosPi + .6) * .020 + .010, corre) * K;
     const lomoFlex = corre * Math.sin(f * dosPi + 1.9) * .17;
     let pelvisY = lerp(H.hips.p.y + bote + resp + this.asi - N * (1 - S) * .012 * K + Rv * .006 * K, this.c.panzaY, Pz), cabeceo = (S * this.c.cab - Rv * .40 - Cv * .10) * (1 - Pz) + corre * Math.sin(f * dosPi + 1.2) * .055 - N * (1 - C) * (1 - S) * .085 + lad * .03 + this.inc;
-    const rolAnda = lento * ondaP * .030 * cp.v + anda * tw0 * (1 - corre) * Math.sin(f * dosPi) * .030 + sac * .30 - clamp(this.giro * v * .045, -.12, .12);
+    const rolAnda = lento * ondaP * .030 * cp.v + anda * tw0 * (1 - corre) * Math.sin(f * dosPi) * .030 + sP * .25 - clamp(this.giro * v * .045, -.12, .12);
     const raiz = H.root, pel = H.hips;
     raiz.w.setFromAxisAngle(X, -cabeceo).multiply(q2.setFromAxisAngle(Z, rolAnda + Pt * .05 + Pz * (2.75 + Math.sin(t * 5) * .16) + Cv * Math.sin(t * 23) * .035));
     const pelvis = V(ladoP, pelvisY, H.hips.p.z + S * this.c.atras + Rv * .02 * K + empZ); raiz.wp.copy(pelvis).sub(t1.copy(pel.p).sub(raiz.p).applyQuaternion(raiz.w)); raiz.abs = true;
     this.lomo = hacia(this.lomo, clamp(this.giro * .11, -.34, .34), 7, dt); const lb = this.lomo;
     this.gira('hips', Y, -lb * .9 + Math.sin(t * this.colaF) * this.colaA * .10); this.gira('spine1', Y, -lb * .25); this.gira('spine2', Y, lb * .55); this.gira('chest', Y, lb * .75);
     this.gira('spine1', X, lomoFlex * .5 + S * .12); this.gira('spine2', X, -lomoFlex + S * .02 ); this.gira('chest', X, lomoFlex * .4 - S * .16 + C * .03);
-    const giP = lento * ondaD * .045 * cp.v, giD = -lento * Math.sin((f + .19) * dosPi) * .030 * cp.v; { const rh = lento * ondaP * .040 * cp.v + this.apoyo * .055 * (1 - anda) * (1 - S), rc = lento * (ondaD - ondaP * .6) * .034 * cp.v - this.apoyo * .022 * (1 - anda); this.gira('hips', Z, rh); this.gira('chest', Z, rc); this.gira('neck1', Z, -rc * .8 - rolAnda * .6); this.gira('hips', Y, giP); this.gira('chest', Y, giD); }
+    const giP = lento * ondaD * .045 * cp.v, giD = -lento * Math.sin((f + .19) * dosPi) * .030 * cp.v; { const rh = lento * ondaP * .040 * cp.v + this.apoyo * .055 * (1 - anda) * (1 - S), rc = lento * (ondaD - ondaP * .6) * .034 * cp.v - this.apoyo * .022 * (1 - anda); this.gira('hips', Z, rh); if (sE > 0) { const d = sT * .42 - sP * .25; this.gira('spine1', Z, d * .30); this.gira('spine2', Z, d * .40); this.gira('chest', Z, d * .30); this.gira('neck1', Z, sC * .34 - sT * .21); this.gira('neck2', Z, sC * .20 - sT * .10); this.gira('neck1', X, sE * .16); } this.gira('chest', Z, rc); this.gira('neck1', Z, -rc * .8 - rolAnda * .6); this.gira('hips', Y, giP); this.gira('chest', Y, giD); }
     // hacia donde mira
     let my = lb * 1.1, mp = 0;
     if (this.mirar && N < .5) {
@@ -113,23 +115,23 @@ export class Milo {
     const cC = this.c.cuelloC, oN = this.c.olerN, n1 = C * cC[0] + N * oN[0] * (1 - C * .86) - Rv * .42 + Cv * .30 - sube * .30 + S * .02 + comp * .15 + corre * .22, n2 = C * cC[1] + N * oN[1] * (1 - C * .9) - Rv * .22 - sube * .26 + comp * .30 + corre * .06, hd = em.culpa * .10 * (1 - N) + C * cC[2] - N * oN[2] * (1 - C) + Rv * .10 + Pz * .25 - (this.guarda || 0) - sube * .52 + comp * .55 - corre * .14 + olf + Math.sin(f * dosPi * 2) * anda * .03;
     const my2 = this.mira.y * (1 - N * .5) + N * Math.sin(t * 2.3) * .16, lado = this.ladea = hacia(this.ladea || 0, this.ladeaM || 0, 5, dt);
     this.gira('neck1', Y, my2 * .30); this.gira('neck1', X, n1); this.gira('neck2', Y, my2 * .30); this.gira('neck2', X, n2);
-    this.gira('head', Y, my2 * .40); this.gira('head', X, hd); this.gira('head', Z, lado + sac * .55 + this.mira.y * .10);
+    this.gira('head', Y, my2 * .40); this.gira('head', X, hd); this.gira('head', Z, lado + sC * .40 - sT * .11 + this.mira.y * .10);
     // boca, ojos
     if (this.duerme) this.cierraOjos = 1; const jad = this.jadE * (.62 + .38 * corta), mas = this.mastica > 0 ? .5 + .5 * Math.sin(t * 22) : 0; this.mastica -= dt;
     const abre = Math.max(lad * .62, jad * .34, mas * .22, this.llevando ? .13 : 0); this.gira('jaw', X, abre); { const l = this.saca = (this.saca ?? 0) + (Math.min(1, this.jadE * 1.15) - (this.saca ?? 0)) * Math.min(1, dt * 7), h = this.H.tongue.o; h.scale.set(.86 + .14 * l, .56 + .36 * l + .03 * l * Math.sin(t * 13), .22 + .56 * l); this.gira('tongue', X, l * (.02 + .04 * Math.sin(t * 13 + 1))); }
     this.parpadeo -= dt; if (this.parpadeo < 0) this.parpadeo = 1.6 + Math.random() * 3.6; const pk = this.parpadeo < .16 ? Math.sin(Math.PI * this.parpadeo / .16) : 0; this.cierra = hacia(this.cierra, this.cierraOjos, 7, dt);
-    const lid = Math.max(pk, this.cierra, lad * .35, mas ? .25 : 0, em.feliz * .15) - (U * .10 + em.alerta * .13 + em.tierno * .08 + em.culpa * .16) * (1 - this.cierra), lidB = Math.max(lid, 0) * .34 + em.feliz * .17 + em.culpa * .04;
+    const lid = Math.max(pk, this.cierra, lad * .35, mas ? .25 : 0, em.feliz * .15, sE * .92) - (U * .10 + em.alerta * .13 + em.tierno * .08 + em.culpa * .16) * (1 - this.cierra), lidB = Math.max(lid, 0) * .34 + em.feliz * .17 + em.culpa * .04;
     if (Math.random() < dt * .8) this.sacada.set((Math.random() - .5) * .25, (Math.random() - .5) * .12, 0);
     for (const s of ['L', 'R']) { const sg = s === 'L' ? 1 : -1; const ej = t1.set(.80, 0, -sg * .57).normalize(), gr = 1 + .075 * clamp(lid * 1.6); this.gira('lidU' + s, ej, lid * 1.04); this.gira('lidD' + s, ej, -lidB); H['lidU' + s].o.scale.setScalar(gr); H['lidD' + s].o.scale.setScalar(gr); this.gira('eye' + s, Y, clamp(this.sacada.x + (my - this.mira.y) * .5, -.28, .28)); this.gira('eye' + s, X, -clamp(this.sacada.y + U * .16 + mp * .15 + em.culpa * .30, -.2, .34)); }
     const ge = this.modelo.userData.gesto; if (ge) {
       const du = i => clamp(em.duda * (i ? -1 : 1)) * 1.05, tc = i => this.ticL === i ? ti : ti * .25, baja = em.busca * .55 + this.cierra * .25 + lad * .5;
       ge.uCI.value.set(...[0, 1].map(i => em.tierno * 1.15 + em.culpa * 1.05 + em.alerta * .75 + du(i) + tc(i) + em.feliz * .15 - baja)); ge.uCE.value.set(...[0, 1].map(i => em.alerta * .8 + du(i) * .8 + tc(i) * .5 + em.feliz * .25 - em.tierno * .35 - em.culpa * .75 - baja * .7));
-      const so = em.feliz * (.55 + .45 * this.jadE) - em.culpa * .45 - lad * .3; ge.uLabio.value.set(so, so); const oz = Math.max(N, em.alerta * .4 + (Math.sin(t * .73) > .82 ? .55 : 0)) * vela; ge.uNariz.value.set(Math.sin(t * 11) * .45 * oz, (.5 + .5 * Math.sin(t * 21)) * oz); ge.uAire.value.set(this.aire[0], this.aire[1]);
+      const so = em.feliz * (.55 + .45 * this.jadE) - em.culpa * .45 - lad * .3; ge.uLabio.value.set(so, so); const oz = Math.max(N, em.alerta * .4 + (Math.sin(t * .73) > .82 ? .55 : 0)) * vela; ge.uNariz.value.set(Math.sin(t * 11) * .45 * oz, (.5 + .5 * Math.sin(t * 21)) * oz); ge.uAire.value.set(this.aire[0], this.aire[1]); ge.uPiel.value.set(onda(.11, 1.25) * .30, onda(.25, 1.25) * .26);
     }
     // cola
     const animo = this.alegria * (1 - em.culpa * .92); this.colaF = lerp(5, 21, animo); this.colaA = hacia(this.colaA ?? .2, lerp(.05, .62, animo) * (1 - corre * .45) * (this.duerme ? .05 : 1) * this.c.cola, 3, dt); this.cola += dt * this.colaF;
     this.gira('tail1', X, (lerp(.10, .62, animo) + this.c.reposo) * (1 - Pz) + Rv * .35 + S * -.05 - (S > .5 ? .30 * S : 0));
-    for (let i = 1; i < 6; i++) { this.gira('tail' + i, Y, Math.sin(this.cola - i * .55) * this.colaA * (.55 + i * .10)); if (i > 1) this.gira('tail' + i, X, lerp(-.02, .16, animo)); }
+    for (let i = 1; i < 6; i++) { this.gira('tail' + i, Y, Math.sin(this.cola - i * .55) * this.colaA * (.55 + i * .10) * (1 - sE * .7) + onda(.34 + i * .025) * .34); if (i > 1) this.gira('tail' + i, X, lerp(-.02, .16, animo)); }
     // cadena principal
     const calc = n => { const b = H[n]; if (b.abs || b.hecho === t) return; calc2(b); }, calc2 = b => { b.w.copy(b.padre.w).multiply(b.d); b.wp.copy(b.p).sub(b.padre.p).applyQuaternion(b.padre.w).add(b.padre.wp); };
     for (const b of this.lista) if (!b.abs && !/^(farm|fleg|fpaw|thigh|shin|hock|hpaw|ear)/.test(b.n)) calc2(b);
@@ -138,13 +140,13 @@ export class Milo {
     const cab = H.head, inv = q2.copy(cab.w).invert(), abajo = t1.set(0, -1, 0).applyQuaternion(inv);
     t2.copy(cab.wp).applyQuaternion(this.grupo.quaternion).add(this.grupo.position); const vel = t3.copy(t2).sub(this.cabP).divideScalar(Math.max(dt, .001)); if (vel.length() > 6) vel.setLength(6); this.cabP.copy(t2);
     const ac = t4.copy(vel).sub(this.cabV).divideScalar(Math.max(dt, .001)); this.cabV.lerp(vel, .5); ac.applyQuaternion(q3.copy(this.grupo.quaternion).invert()).applyQuaternion(inv); if (ac.length() > 30) ac.setLength(30);
-    { const B = this.bel, h = Math.min(dt, .02); B[1] += (-B[0] * 260 - B[1] * 13 - ac.y * 9) * h; B[0] = clamp(B[0] + B[1] * h, -1, 1); ge?.uBelfo.value.set(B[0], clamp(-ac.z * .08, -1, 1)); }
+    { const B = this.bel, h = Math.min(dt, .02); B[1] += (-B[0] * 260 - B[1] * 13 - ac.y * 9) * h; B[0] = clamp(B[0] + B[1] * h, -1, 1); ge?.uBelfo.value.set(clamp(B[0] + onda(0, 1.1) * .9, -1.2, 1.2), clamp(-ac.z * .08, -1, 1)); }
     const px = clamp(Math.atan2(-abajo.z, -abajo.y) * .85, -1.1, 1.25), pz = Math.atan2(abajo.x, -abajo.y);
     for (const s of ['L', 'R']) {
       const e = this.orejas[s], sg = s === 'L' ? 1 : -1, pasos = 2, h = dt / pasos;
       for (let i = 0; i < pasos; i++) {
         e[2] += ((px - e[0]) * 150 - e[2] * 9 + ac.z * 5.5) * h; e[0] += e[2] * h;
-        let zz = clamp(pz * .8, sg > 0 ? -.05 : -1.2, sg > 0 ? 1.2 : .05); e[3] += ((zz - e[1]) * 150 - e[3] * 9 - ac.x * 5 + sg * Math.max(0, -ac.y) * 5 + sg * Math.abs(sac) * 260) * h; e[1] += e[3] * h;
+        let zz = clamp(pz * .8, sg > 0 ? -.05 : -1.2, sg > 0 ? 1.2 : .05); e[3] += ((zz - e[1]) * 150 - e[3] * 9 - ac.x * 5 + sg * Math.max(0, -ac.y) * 5 + sg * Math.abs(sC) * 330) * h; e[1] += e[3] * h;
         e[0] = clamp(e[0], -1.2, 1.35); e[1] = sg > 0 ? clamp(e[1], -.06, 1.5) : clamp(e[1], -1.5, .06);
       }
       const O = this.c.oreja, atr = em.culpa * 1.1 + em.tierno * .45 + em.feliz * .35 + corre * .5, og = this.c.orejaG; this.gira('ear1' + s, X, (em.alerta * .16 - atr * .30) * og); this.gira('ear1' + s, Z, sg * (em.alerta * .20 * (1 - og) - atr * .34 * og)); this.gira('ear1' + s, X, e[0] * .7 * O); this.gira('ear1' + s, Z, e[1] * .75 * O); this.gira('ear2' + s, X, (e[0] * .35 + e[2] * .012) * O); this.gira('ear2' + s, Z, (e[1] * .3 + e[3] * .012) * O); calc2(H['ear1' + s]); calc2(H['ear2' + s]);
@@ -160,14 +162,14 @@ export class Milo {
       if (Pz > .25) { for (const n of del ? ['farm', 'fleg', 'fpaw'] : ['thigh', 'shin', 'hock', 'hpaw']) { const b = H[n + s]; if (n === 'farm' || n === 'thigh') this.gira(n + s, X, -.5 + Math.sin(t * 7 + k * 1.9) * .28); if (n === 'fleg') this.gira(n + s, X, .9 + Math.sin(t * 9 + k) * .2); calc2(b); } continue; }
       if (del) {
         const A = H['farm' + s], W = H['fpaw' + s]; A.wp.copy(A.p).sub(A.padre.p).applyQuaternion(A.padre.w).add(A.padre.wp);
-        const obj = V((A.wp.x - ladoP) * .25 + W.p.x * .75 + xg, W.p.y + alto, A.wp.z - empZ + A.p.x * giD + (W.p.z - A.p.z) + zz + (C * .035 - S * .012 + Rv * .075) * K);
+        const obj = V(lerp((A.wp.x - ladoP) * .25 + W.p.x * .75, W.p.x + sg * .013 * K, sE) + xg, W.p.y + alto, A.wp.z - empZ + A.p.x * giD + (W.p.z - A.p.z) + zz + (C * .035 - S * .012 + Rv * .075) * K);
         if (C > .01) { obj.x += sg * C * .012 * K; }
         if (Cv > .01) { const w = t * 23 + (sg > 0 ? 0 : Math.PI); obj.z += Cv * (.045 + .050 * Math.sin(w)) * K; obj.y += Cv * Math.max(0, Math.cos(w)) * .045 * K; }
         if (Pt > .01 && s === 'R') { obj.lerp(V(W.p.x * .85, (.165 + S * .045 + Math.sin(t * 5) * .006) * (K > 1 ? K * .8 : 1), A.wp.z + .105 * K), Pt); }
         const pie = this.dosHuesos('farm' + s, 'fleg' + s, obj, V(0, .15, -1), W); W.wp.copy(pie); W.w.setFromAxisAngle(X, alto / K * 26 + (Pt > .01 && s === 'R' ? Pt * .55 : 0)); W.abs = true;
       } else {
         const A = H['thigh' + s], Hk = H['hock' + s], W = H['hpaw' + s]; A.wp.copy(A.p).sub(A.padre.p).applyQuaternion(A.padre.w).add(A.padre.wp);
-        const obj = V(W.p.x + xg + sg * S * this.c.anchoS + sg * C * .012 * K, W.p.y + alto, A.wp.z - empZ + A.p.x * giP + (W.p.z - A.p.z) + zz + S * this.c.pieS + C * .02 * K);
+        const obj = V(W.p.x + xg + sg * sE * .008 * K + sg * S * this.c.anchoS + sg * C * .012 * K, W.p.y + alto, A.wp.z - empZ + A.p.x * giP + (W.p.z - A.p.z) + zz + S * this.c.pieS + C * .02 * K);
         const r = Hk.p.clone().sub(W.p), L = r.length(); r.applyAxisAngle(X, -(alto / K * 14) + zz / K * 2.2 - S * this.c.corvS - C * .55); r.setLength(L); const corv = obj.clone().add(r);
         const p2 = this.dosHuesos('thigh' + s, 'shin' + s, corv, V(sg * (.12 + S * .30), .25 + S * .5, 1), Hk); Hk.wp.copy(p2); this.apunta(Hk, H['shin' + s], W.p, obj.clone().sub(p2)); Hk.w.copy(q3.setFromUnitVectors(t2.copy(W.p).sub(Hk.p).normalize(), t3.copy(obj).sub(p2).normalize())); W.wp.copy(obj); W.w.setFromAxisAngle(X, alto / K * 22); W.abs = true;
       }

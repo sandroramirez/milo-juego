@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Milo, angulo } from './milo.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), hacia = (v, m, k, dt) => v + (m - v) * (1 - Math.exp(-k * dt)), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-export const FORMA = { k: 2.45, sentar: .270, agachar: .215, cab: .60, atras: .10, pieS: .215, corvS: 1.12, anchoS: .035, ojosY: .62, boca: [0, -.035, .165], nariz: [0, -.055, .205], oreja: .16, orejaG: 1, paso: { z: 1.10, v: 1.35, k: 190, p: .80, a: .85, b: 1.3 }, cuelloC: [1.02, .42, -1.18], olerN: [1.25, .62, .98], cola: 1.15, reposo: -.05, panzaY: .112 };
+export const FORMA = { k: 2.45, sentar: .270, agachar: .215, cab: .60, atras: .10, pieS: .215, corvS: 1.12, anchoS: .035, ojosY: .62, boca: [0, -.035, .165], nariz: [0, -.055, .205], sac: { d: 1.9, w: 31 }, oreja: .16, orejaG: 1, paso: { z: 1.10, v: 1.35, k: 190, p: .80, a: .85, b: 1.3 }, cuelloC: [1.02, .42, -1.18], olerN: [1.25, .62, .98], cola: 1.15, reposo: -.05, panzaY: .112 };
 export class Hermano {
   constructor(gltf, mundo, son) {
     const nuevo = !(gltf instanceof Milo); this.p = nuevo ? new Milo(gltf, FORMA) : gltf; this.radio = this.p.c.k > 1 ? .17 : .09; this.mundo = mundo; this.son = son; this.ruta = []; this.velMax = 1; this.llego = null; this.mirarA = null; if (nuevo) this.p.alegria = .1; if (nuevo) this.p.alPisar = v => son.pata(v * .7, this.p.pos, true); this._e = {};

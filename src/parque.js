@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U, lucesDeBlender } from './mundo.js';
 import { Jardin, SOL, RUIDO, tarde } from './jardin.js';
+import { PISO, PISADO, TAPASOL } from './huella.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, t) => { t = clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 let sem = 11; const az = () => { sem = (sem * 16807) % 2147483647; return sem / 2147483647; };
 const COLORES = `TARDE
@@ -10,7 +11,7 @@ const COLORES = `TARDE
       }`, GRIS = 'c=mix(c,dot(c,vec3(.3,.59,.11))*vec3(.42,.50,.68),uOlfato*.86);';
 export class Parque {
   constructor(escena, gltf, d, tex, mundo, movil) {
-    this.d = d; this.e = new THREE.Group(); escena.add(this.e); this.mundo = mundo; this.movil = movil; this.T = { value: 0 }; this.copa = { value: 0 }; this.perros = { value: [new THREE.Vector4(), new THREE.Vector4()] }; this.cajas = d.cajas.slice(); this.galletas = []; this.viento = 0; this.fuerza = .35; this.relieve();
+    this.d = d; this.e = new THREE.Group(); escena.add(this.e); this.mundo = mundo; this.movil = movil; this.T = { value: 0 }; this.copa = { value: 0 }; this.cajas = d.cajas.slice(); this.galletas = []; this.viento = 0; this.fuerza = .35; this.relieve();
     const sue = tex.luzs, luj = tex.luzj; for (const t of [sue, luj]) { t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.channel = 1; t.anisotropy = 4; } this.luzS = sue;
     gltf.scene.traverse(o => { if (o.isMesh) { const m = o.material, su = o.name.startsWith('suelo'); o.receiveShadow = true; if (!m.userData.hecho) { m.envMapIntensity = /^(rojo|amarillo|azul|verdep)$/.test(m.name) ? .55 : .2; lucesDeBlender(m, su ? sue : luj, { relieve: { pasto: .5, piedra: 1.1, corteza: 1.6, vieja: 1.1, adoquin: 1.2, concreto: .7, arena: .7, tierra: 1 }[m.name] || 0, jardin: true, suelo: su }); } } }); this.e.add(gltf.scene);
     this.glsl = `float altu(vec2 q){float r=length((q-vec2(${d.colina[0]},${d.colina[1]}))/vec2(${d.colina[2]},${d.colina[3].toFixed(1)}));return ${d.colina[4]}*(1.-smoothstep(.10,1.,r));}`;
@@ -36,10 +37,10 @@ export class Parque {
   pasto(n) {
     const g = new THREE.InstancedBufferGeometry(), v = [], id = []; for (let b = 0; b < 3; b++) { const a = b * 2.1 + .3, ox = Math.cos(a) * .012, oz = Math.sin(a) * .012, dx = Math.cos(a + 1.5), dz = Math.sin(a + 1.5), k = v.length / 3; for (const [w, h] of [[-1, 0], [1, 0], [-.75, .5], [.75, .5], [0, 1]]) v.push(ox + dx * w * .0040 + Math.cos(a) * h * h * .018, h * (1 - b * .16), oz + dz * w * .0040 + Math.sin(a) * h * h * .018); id.push(k, k + 1, k + 3, k, k + 3, k + 2, k + 2, k + 3, k + 4); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(id); const p = new Float32Array(n * 4); for (let i = 0; i < n; i++) p.set([az(), az(), az() * 6.28, .034 + .034 * az()], i * 4); g.setAttribute('pie', new THREE.InstancedBufferAttribute(p, 4)); g.instanceCount = n; const [gx, gz, gw, gd] = this.d.suelo; this.foco = { value: new THREE.Vector2() }; this.lado = this.movil ? 6.5 : 9;
-    const m = tarde(new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { T: this.T, luz: { value: this.luzS }, plano: { value: this.tPlano }, foco: this.foco, uOlfato: U.uOlfato, perros: this.perros, sol: { value: SOL } }, vertexShader: `attribute vec4 pie;varying vec3 c;uniform float T;uniform vec2 foco;uniform sampler2D luz,plano;uniform vec4 perros[2];uniform vec3 sol;${RUIDO}${this.glsl}
+    const m = tarde(new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { T: this.T, luz: { value: this.luzS }, plano: { value: this.tPlano }, foco: this.foco, uOlfato: U.uOlfato, ...PISO, sol: { value: SOL } }, vertexShader: PISADO + TAPASOL + `attribute vec4 pie;varying vec3 c;uniform float T;uniform vec2 foco;uniform sampler2D luz,plano;uniform vec3 sol;${RUIDO}${this.glsl}
       void main(){const float S=${this.lado.toFixed(1)};vec2 q=foco+(fract(pie.xy-foco/S)-.5)*S;vec2 u=vec2((q.x-(${gx.toFixed(3)}))/${gw.toFixed(3)},(q.y-(${gz.toFixed(3)}))/${gd.toFixed(3)});float h=pie.w,k=position.y,fd=length(q-foco)/(S*.5);h*=smoothstep(1.,.72,fd)*step(.5,texture2D(plano,u).r);float s=sin(pie.z),co=cos(pie.z);vec3 p=vec3(position.x*co-position.z*s,0.,position.x*s+position.z*co);float n=rn(q*1.1);h*=.8+.75*n;
-      vec2 w=vec2(sin(T*1.7+q.x*1.9+q.y*1.1),cos(T*1.3+q.x*1.2-q.y*1.7))*.011*k*k*(1.+rn(q*.6+T*.5)*1.9);float ap=0.;for(int i=0;i<2;i++){vec2 d=q-perros[i].xy;float l=length(d),r=perros[i].z;float f=smoothstep(r,r*.45,l);w+=d/(l+.001)*f*.05*k;ap=max(ap,f);}
-      p.xz=(p.xz*1.15+w)*step(.001,h)+q;p.y=altu(q)+k*h*(1.-ap*.62);vec3 L=texture2D(luz,u).rgb;L=max(L*L*6.,vec3(.22,.26,.30));c=mix(vec3(.085,.21,.035),vec3(.20,.34,.06),n)*mix(.40,1.45,k)*(.8+.4*h2(q));vec3 V=normalize(cameraPosition-vec3(q.x,p.y,q.y));c*=L;c+=c*pow(max(dot(-V,sol),0.),3.)*1.4*k;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: `varying vec3 c;uniform float uOlfato;void main(){vec3 q=c;float g=dot(q,vec3(.3,.59,.11));q=mix(q,g*vec3(.42,.50,.68),uOlfato*.86);gl_FragColor=vec4(q,1.);${COLORES}` })); const o = this.mPasto = new THREE.Mesh(g, m); o.frustumCulled = false; this.nPasto = n; this.e.add(o);
+      vec2 w=vec2(sin(T*1.7+q.x*1.9+q.y*1.1),cos(T*1.3+q.x*1.2-q.y*1.7))*.011*k*k*(1.+rn(q*.6+T*.5)*1.9);vec4 hz=pisado(q);float ap=hz.z;w+=hz.xy*(.062+.020*hz.w*sin(T*12.+q.x*17.+q.y*13.))*k+vec2(sin(T*15.+q.y*21.),cos(T*13.+q.x*19.))*hz.w*.009*k;
+      p.xz=(p.xz*1.15+w)*step(.001,h)+q;p.y=altu(q)+k*h*(1.-ap*.84);vec3 L=texture2D(luz,u).rgb;L=max(L*L*6.,vec3(.22,.26,.30));c=mix(vec3(.085,.21,.035),vec3(.20,.34,.06),n)*mix(.40,1.45,k)*(.8+.4*h2(q));vec3 V=normalize(cameraPosition-vec3(q.x,p.y,q.y));c*=L*tapaSol(vec3(q.x,p.y,q.y),sol)*(1.-ap*.22);c+=c*pow(max(dot(-V,sol),0.),3.)*1.4*k;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: `varying vec3 c;uniform float uOlfato;void main(){vec3 q=c;float g=dot(q,vec3(.3,.59,.11));q=mix(q,g*vec3(.42,.50,.68),uOlfato*.86);gl_FragColor=vec4(q,1.);${COLORES}` })); const o = this.mPasto = new THREE.Mesh(g, m); o.frustumCulled = false; this.nPasto = n; this.e.add(o);
   }
   estanque() {
     const [x, z, rx, rz] = this.d.estanque; this.ondas = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -9, 0)) }; this.iOnda = 0;
@@ -88,7 +89,7 @@ export class Parque {
     const m = this.mundo; for (const [i, x, z, y, solo] of [[10, -9.4, 53.4, .10], [11, -9.85, 61.95, 1.20], [12, 1.5, 66.4], [13, 9.7, 53.05], [14, 9.96, 65.60, .66, 'grande'], [15, -11.15, 57.9], [16, 11.95, 49.9], [17, -5.7, 70.8], [18, 6.6, 68.9], [19, -3.55, 65.75, .02]]) { const g = new THREE.Mesh(m.gGalleta, m.mGalleta); g.userData.id = i; g.userData.solo = solo; g.position.set(x, y ?? this.alt(x, z) + .022, z); g.rotation.y = az() * 6; g.castShadow = true; this.e.add(g); this.galletas.push(g); }
   }
   actualizar(dt, t, a, b, foco) {
-    this.T.value = t; const P = this.perros.value; P[0].set(a.pos.x, a.pos.z, a.enAire ? 0 : .26, 0); if (b) P[1].set(b.pos.x, b.pos.z, .48, 0); this.foco.value.set(foco.x, foco.z); U.uOnda.value = 99;
+    this.T.value = t; this.foco.value.set(foco.x, foco.z); U.uOnda.value = 99;
     this.vIncl += ((this.metaIncl - this.incl) * 90 - this.vIncl * 9) * dt; this.incl = clamp(this.incl + this.vIncl * dt, -.23, .23); this.tabla.rotation.z = this.incl;
     const ta = U.uTarde.value; this.mLejos.color.setRGB(1 - ta * .12, 1 - ta * .47, 1 - ta * .66);
     for (const c of this.columpios) { const w = c.g.position; for (const [p, r] of [[a, .22], [b, .42]]) if (p) { const d = Math.hypot(p.pos.x - w.x, p.pos.z - w.z); if (d < r + .15 && p.vel > .4) c.v += Math.sign(w.x - p.pos.x) * p.vel * dt * 9; } c.v += (-c.a * 6 - c.v * .22 + Math.sin(t * .9 + w.z) * .06) * dt; c.a += c.v * dt; c.g.rotation.z = c.a; }

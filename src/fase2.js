@@ -30,6 +30,8 @@ export class Fase2 {
       { id: 'canela', n: 'Canela', c: '#c39bff', p: () => VENTANA, r: .80, si: () => this.h.paso === 'f-fin' && !this.hall.has('primera'), ruta: cu([[1.7, 2.9], [1.62, 2.1], [1.1, 1.6], [.4, 1.25], [-.4, .75], [-1.1, .5], [VENTANA.x, VENTANA.z]]) }
     ]; for (const f of this.fu) { f.rgb = new THREE.Color(f.c); f.e = etiqueta(f.n, f.c); E.add(f.e); }
     this.repone();
+    // las siluetas de los recuerdos se preparan aquí, no al oler: así nada se traba
+    { const g = new THREE.Group(); for (const o of [lucia, mateo, molde, his.ab.raiz]) { const c = clona(o), M = espectro('#fff'); c.traverse(q => { if (q.isMesh) q.material = M; }); g.add(c); } his.calienta?.(g); }
   }
   repone() { const q = this.hall; this.trapo.visible = !q.has('choco'); this.entera.visible = !q.has('choco'); this.mord.visible = q.has('choco'); this.cart.visible = q.has('choco'); this.laz.visible = false; this.ju.visible = q.has('escondite'); }
   una(k) { if (this.hecho[k]) return false; this.hecho[k] = 1; return true; }

@@ -2,7 +2,7 @@ import subprocess,time,os,sys
 from playwright.sync_api import sync_playwright
 W=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 class J:
-    def __init__(s,w=1000,h=620,tactil=False,puerto=8123,url=None):
+    def __init__(s,w=1000,h=620,tactil=False,puerto=int(os.environ.get('PUERTO','8123')),url=None):
         s.srv=None
         s.srv=subprocess.Popen([sys.executable,'-m','http.server',str(puerto),'-d',W],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.6)
         s.p=sync_playwright().start();s.b=s.p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);s.c=s.b.new_context(viewport=dict(width=w,height=h),has_touch=tactil,is_mobile=tactil);s.g=s.c.new_page();s.err=[]

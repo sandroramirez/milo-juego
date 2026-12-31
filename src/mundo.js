@@ -1,5 +1,6 @@
 // La casa: luz precalculada en Blender, choques y objetos con los que Milo juega.
 import * as THREE from 'three';
+import { PISO, PISADO } from './huella.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t;
 export const U = { uFeliz: { value: 0 }, uLuzB: { value: null }, uOlfato: { value: 0 }, uSombra: { value: Array.from({ length: 7 }, () => new THREE.Vector4(0, -9, 0, .01)) }, uSombraJ: { value: Array.from({ length: 14 }, () => new THREE.Vector4(0, -9, 0, .01)) }, uOnda: { value: 0 }, uTarde: { value: 0 }, uFuente: { value: new THREE.Vector2(1.15, 7.7) } };
@@ -7,16 +8,16 @@ const RANGO = 6;
 // Material iluminado con la luz calculada en Blender, más sombra de los perros, relieve y olfato.
 export function lucesDeBlender(m, luz, { dos = false, relieve = 0, jardin = false, suelo = false } = {}) {
   m.userData.hecho = true; m.lightMap = luz; if (m.map) m.map.anisotropy = 8; if (relieve && m.map) { m.bumpMap = m.map; m.bumpScale = 1; } const C = THREE.ShaderChunk, n = jardin ? 14 : 7, S = jardin ? 'uSombraJ' : 'uSombra';
-  m.customProgramCacheKey = () => [dos, relieve, jardin, suelo].join();
+  const huella = suelo && m.name === 'pasto'; m.customProgramCacheKey = () => [dos, relieve, jardin, suelo, huella].join();
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;varying vec3 vNm;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvMundo=(modelMatrix*vec4(transformed,1.)).xyz;vNm=normalize(mat3(modelMatrix)*normal);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uFeliz,uOlfato,uOnda,uTarde;uniform vec2 uFuente;uniform sampler2D uLuzB;uniform vec4 ${S}[${n}];varying vec3 vMundo;varying vec3 vNm;`)
+    Object.assign(s.uniforms, U, huella ? PISO : null); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;varying vec3 vNm;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvMundo=(modelMatrix*vec4(transformed,1.)).xyz;vNm=normalize(mat3(modelMatrix)*normal);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uFeliz,uOlfato,uOnda,uTarde;uniform vec2 uFuente;uniform sampler2D uLuzB;uniform vec4 ${S}[${n}];varying vec3 vMundo;varying vec3 vNm;${huella ? '\n' + PISADO : ''}`)
       .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
-      .replace('#include <map_fragment>', '#include <map_fragment>' + (suelo ? `\n{float d=length(vMundo.xz-uFuente);float v=smoothstep(uOnda+.2,uOnda-1.6,d);float r=fract(sin(dot(floor(vMundo.xz*3.),vec2(12.9,78.2)))*43758.5);diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.75,1.18,.85)+vec3(.05,.025,.0),diffuseColor.rgb*vec3(.82,1.08,.70),v);vec2 w=vMundo.xz;float a=sin(w.x*1.1+sin(w.y*.7)*1.6)*sin(w.y*.9+sin(w.x*.6)*1.3),b=sin(w.x*4.3+w.y*2.1)*sin(w.y*5.1-w.x*1.7);diffuseColor.rgb*=1.+a*.16+b*.08;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.35,1.05,.55),smoothstep(.35,.95,a)*.38);}` : ''))
+      .replace('#include <map_fragment>', '#include <map_fragment>' + (suelo ? `\n{float d=length(vMundo.xz-uFuente);float v=smoothstep(uOnda+.2,uOnda-1.6,d);float r=fract(sin(dot(floor(vMundo.xz*3.),vec2(12.9,78.2)))*43758.5);diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.75,1.18,.85)+vec3(.05,.025,.0),diffuseColor.rgb*vec3(.82,1.08,.70),v);vec2 w=vMundo.xz;float a=sin(w.x*1.1+sin(w.y*.7)*1.6)*sin(w.y*.9+sin(w.x*.6)*1.3),b=sin(w.x*4.3+w.y*2.1)*sin(w.y*5.1-w.x*1.7);diffuseColor.rgb*=1.+a*.16+b*.08;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.35,1.05,.55),smoothstep(.35,.95,a)*.38);}` : '') + (huella ? '\n{vec4 hz=pisado(vMundo.xz);float hr=.55+.45*sin(vMundo.x*210.+sin(vMundo.z*90.)*2.)*sin(vMundo.z*190.);diffuseColor.rgb*=1.-hz.z*(.20+.20*hr)+dot(hz.xy,vec2(-.6,-.35))*.30;}' : ''))
       .replace('#include <lights_fragment_begin>', C.lights_fragment_begin.replaceAll('RE_Direct( directLight', 'if(false) RE_Direct( directLight') + '\n#if defined( RE_IndirectDiffuse )\nirradiance=vec3(0.);\n#endif\n')
       .replace('#include <lights_fragment_maps>', C.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\([^;]*;/, '').replace(/vec3 lightMapIrradiance = [^;]*;/, `vec3 la=lightMapTexel.rgb;${dos ? 'vec3 lb=texture2D(uLuzB,vLightMapUv).rgb;vec3 lightMapIrradiance=mix(la*la,lb*lb,uFeliz)' : 'vec3 lightMapIrradiance=la*la'}*${(RANGO * Math.PI).toFixed(4)};
         ${relieve ? `lightMapIrradiance*=clamp(1.+${(relieve * 1.6).toFixed(2)}*dot(normal-nonPerturbedNormal,(viewMatrix*vec4(-.62,.55,-.35,0.)).xyz),.55,1.5);` : ''}
-        float oc=1.;for(int i=0;i<${n};i++){vec3 d=${S}[i].xyz-vMundo;float r=${S}[i].w,l=dot(d,d);if(l<r*r*60.)oc*=1.-.85*clamp(dot(normalize(vNm),d)/sqrt(l+1e-5)+.15,0.,1.)*r*r/(l+r*r*.6)*smoothstep(60.,30.,l/(r*r));}
+        float oc=1.;for(int i=0;i<${n};i++){vec3 d=${S}[i].xyz-vMundo;float r=${S}[i].w,l=dot(d,d);if(l<r*r*60.)oc*=1.-.85*clamp(dot(normalize(vNm),d)/sqrt(l+1e-5)+.15,0.,1.)*r*r/(l+r*r*.6)*smoothstep(60.,30.,l/(r*r));int pa=i>6?i-7:i;if(pa>2)oc*=1.-.62*exp(-l/(r*r*1.5));}
         lightMapIrradiance*=max(oc,.12)*mix(${jardin ? '.34' : '.52'},1.,getShadowMask());${jardin ? 'lightMapIrradiance*=mix(vec3(1.),vec3(1.10,.66,.42)*.72,uTarde);' : ''}`) + '\nradiance*=mix(.4,1.,oc);')
       .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n{float g=dot(gl_FragColor.rgb,vec3(.3,.59,.11));gl_FragColor.rgb=mix(gl_FragColor.rgb,g*vec3(.42,.50,.68),uOlfato*.86);}');
   };
