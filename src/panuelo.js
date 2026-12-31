@@ -4,9 +4,9 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export class Panuelos {
   constructor(escena) { this.e = escena; this.l = []; }
   tela(a, b) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = a; x.fillRect(0, 0, 128, 128); x.fillStyle = b; for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(i * 26 + (k % 2) * 13 + 6, k * 26 + 12, 4.6, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
-  pon(milo, hermano, cumple) {
+  pon(milo, hermano, cumple, uno) { /* uno: colores iguales para los dos */
     if (cumple) this.l = this.l.filter(q => { const x = q.p === milo && !q.gafa; if (x) this.e.remove(q.g); return !x; });
-    for (const [p, r, ax, colores, nombre] of cumple ? [[milo, .0735, 1, ['#1f8a83', '#fbf0da'], 'MILO']] : [[milo, .0735, 1, ['#b5382c', '#fbf0da']], [hermano, .124, 1.03, ['#2f6f9f', '#fbf0da']]]) {
+    for (const [p, r, ax, colores, nombre] of uno ? [[milo, .0735, 1, uno], [hermano, .124, 1.03, uno]] : cumple ? [[milo, .0735, 1, ['#1f8a83', '#fbf0da'], 'MILO']] : [[milo, .0735, 1, ['#b5382c', '#fbf0da']], [hermano, .124, 1.03, ['#2f6f9f', '#fbf0da']]]) {
       if (!p || this.l.some(q => q.p === p && !q.gafa)) continue; p.modelo.traverse(o => { if (/^collar/.test(o.name)) o.visible = false; }); /* el pañuelo va en lugar del collar */ const m = new THREE.MeshStandardMaterial({ map: this.tela(...colores), roughness: .9, side: THREE.DoubleSide }), g = new THREE.Group();
       // aro alrededor del cuello y triángulo que cae sobre el pecho; eje del cuello = Z local
       const ma = m.clone(); ma.map = m.map.clone(); ma.map.repeat.set(9, 1.3); ma.map.needsUpdate = true; const aro = new THREE.Mesh(new THREE.TorusGeometry(r, r * .12, 10, 56), ma); aro.scale.set(ax, 1.04, 1.7); const n = 14, k = 9, v = [], u = [], id = []; for (let j = 0; j <= k; j++) { const f = j / k, ab = 1.15 * (1 - f); for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + (i / n * 2 - 1) * ab, R = r * (1.12 + (p.c.k > 1 ? .72 : .80) * f + (p.c.k > 1 ? .30 : .16) * Math.sin(Math.PI * Math.min(1, f * 1.15))); v.push(Math.cos(a) * R * ax, Math.sin(a) * R * 1.04, -f * r * .95); u.push(i / n * 2 * (1 - f) + f, f * 1.6); } }

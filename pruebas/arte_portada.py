@@ -21,4 +21,9 @@ def jardin():
         j.js("document.querySelectorAll('.hud,#capitulo,#final').forEach(e=>e.style.visibility='hidden');P();__milo.paso(1/60);__milo.render()");j.g.wait_for_timeout(1100)
         j.js("window.IMG=(__milo.render(),document.getElementById('juego').toDataURL('image/png'))+'';0");import base64;open(f'/tmp/port_{n}.png','wb').write(base64.b64decode(j.js('IMG').split(',')[1]));print(j.err[1:3]);j.fin()
         os.system(f"ffmpeg -v error -y -i /tmp/port_{n}.png -vf unsharp=5:5:.4 -q:v 4 {os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets')}/portada_{n}.jpg")
+def anio():
+    for n,w,h,cam,ve,fov in(('anio_v',540,1080,(1.38,.24,3.42),(1.45,-.22,5.0),64),('anio_h',1280,720,(1.25,.34,3.72),(2.05,.46,5.0),46)):
+        j=J(w,h);j.g.click('#jugar');j.g.evaluate("()=>__milo.entraAnio(2027)");j.pasos(30)
+        j.js("__milo.R.setPixelRatio(1.5);window.P=()=>{const m=__milo.milo,b=__milo.hermano(),F=__milo.his.fase,A=__milo.his.ab.raiz;F.t=2;F.h.cola=[];m.pos.set(1.62,0,4.92);m.rumbo=Math.PI+.12;m.siempreSentado=true;m.jadeo=0;m.sentir={};m.mirar=new __milo.cam.position.constructor(.7,.75,3.4);b.pos.set(-3,0,12);b.p.grupo.visible=false;A.visible=false;F.G.children[0].visible=false;F.n.act.value=1;F.guia.m=F.guia.k=0;F.guia.p.set(1.1,.7,4.3);F.maleta.visible=false;F.lam.m=F.n.luces[0].m=0;F.n.luces[1].m=.6;F.j.cuerda.visible=false};for(let i=0;i<200;i++){P();__milo.paso(1/60);__milo.hermano().p.grupo.visible=false}P()")
+        j.js(ojo(cam,ve,fov,1.3)+";0");j.js("__milo.his.fase.pp.desenfoque=0;0");guarda(j,n)
 for q in sys.argv[1:]:globals()[q]()
