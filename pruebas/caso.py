@@ -19,7 +19,7 @@ oler="(()=>{B.post({abajo:1});B.espera(60);const r=__milo.his.fase.esc?.id||'nad
 E("__milo.milo.rumbo=1.2;B.espera(300);0");di('espia',E('!__milo.his.fase.dor'));E("__milo.pon({yaw:-1.9});B.espera(2);0");F('2espia')
 # ladrar antes de tiempo
 di('a Tyrion',E("B.ir(.1,-.45,.3,.8)"));E("B.espera(30);0");F('3finge');E("__milo.ctl.alLadrar();B.espera(20);0");di('sin pruebas:',E("document.getElementById('d-texto').textContent"),paso())
-for n,(x,z,r,ax,az),ts in(('lana',(-.72,1.22,.45,.3,1.4),(3.2,6)),('baba',(.62,.28,.42,.9,1.0),(3.4,5.9)),('siesta',(2.42,.35,.6,1.5,.9),(2.2,4.9))):
+for n,(x,z,r,ax,az),ts in(('lana',(-.72,1.22,.45,.3,1.4),(1.8,3.3,4.6,6,7.2)),('baba',(.62,.28,.42,.9,1.0),(1.9,3.1,6.4)),('siesta',(2.42,.35,.6,1.5,.9),(2.0,4.2,5.8))):
     di(n,'llega',E(f"B.ir({ax},{az},.3,.8)"),E(f"B.ir({x},{z},{r},.4,400)"),'huele',E(oler))
     for t in ts:hasta(t,'__milo.his.fase.esc.t');F(f'4{n}{t}')
     E("B.hasta(()=>!__milo.his.fase.esc,900)");E("B.espera(50);0");di(paso(),E("[...__milo.his.fase.hall].join()"))
