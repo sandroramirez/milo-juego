@@ -40,6 +40,16 @@ di(paso());E("B.espera(200);0");F('5acusa')
 malo=[k for k in('mateo','lucia','tyrion') if k!=q][0]
 di('mal',malo,ve(*PU[malo],.85 if malo!='tyrion' else 1.0),ladra(),'|',ladra(),paso());E("B.espera(230);0");di('ayuda',txt())
 di('bien',ve(*PU[q],.85 if q!='tyrion' else 1.0),ladra());E("__milo.ctl.alLadrar();B.espera(5);0");di(paso())
+if paso()=='f-caso-busca':
+    E("B.espera(200);0");F('54busca0');E("B.espera(200);0")
+    for i in range(3):
+        f=E("(()=>{const m=__milo.milo.pos,l=__milo.his.fase.sale.filter(f=>f.t<0).sort((a,b)=>Math.hypot(a.p.x-m.x,a.p.z-m.z)-Math.hypot(b.p.x-m.x,b.p.z-m.z))[0];return [l.p.x,l.p.z,l.n]})()")
+        s=ve(f[0],f[1],.46);F(f'54busca{i+1}');E("B.post({abajo:1});0")
+        for z in range(10):
+            E(f"B.dir({f[0]},{f[1]},.35);B.espera(14);B.quieto();0")
+            if E("__milo.his.fase.sale.find(f=>f.n==='%s').t>=0"%f[2]):break
+        di('juguete',f,s,z,E("document.getElementById('termo').textContent"),E("+__milo.his.fase.t.toFixed(1)"));E("B.espera(20);0");F(f'54hallo{i}');E("B.post();B.espera(20);0")
+    di(E("B.hasta('f-caso-fin',400)"))
 if paso()=='f-caso-huye':
     for z in range(36):
         r=E("window.TORPE=%s;B.hasta('f-caso-fin',%d,()=>{const f=__milo.his.fase,p=f.pos_,m=__milo.milo.pos,C=f.fa_===1&&p.x<.35?{x:-2.5,z:6.6,r:.62}:{x:1.15,z:7.7,r:1.12};let x=p.x,z=p.z;if(window.TORPE){const c=window.COLA=window.COLA||[];c.push([x,z]);if(c.length>24)c.shift();B.dir(c[0][0],c[0][1],.93);return}const A=Math.atan2(m.x-C.x,m.z-C.z),d=Math.hypot(p.x-m.x,p.z-m.z);if(d>.9){let w=Math.atan2(p.x-C.x,p.z-C.z)-A;w=Math.atan2(Math.sin(w),Math.cos(w));const a=A+Math.sign(w)*Math.min(Math.abs(w),.7);if(Math.hypot(m.x-C.x,m.z-C.z)<2.6){x=C.x+Math.sin(a)*C.r;z=C.z+Math.cos(a)*C.r}}B.dir(x,z,1)})"%("true" if os.environ.get("TORPE") else "false",150));F(f'55huye{z:02d}') if z<6 else 0;di(r,E("[__milo.his.fase.toques,+__milo.his.fase.t.toFixed(1),+__milo.milo.vel.toFixed(2)]"))
