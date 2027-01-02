@@ -16,6 +16,9 @@ const POSES = {
   cuerda: { y: 0, ml: .10, mr: -.10, pl: -.08, pr: -.08, bl: .55, br: .55, ol: .20, or: .20, al: 1.05, ar: 1.05, t: 0, c: 0 },
   apagado: { y: -.01, ml: .05, mr: .05, pl: -.12, pr: -.12, bl: .62, br: .62, ol: .05, or: .05, al: .05, ar: .05, t: .62, c: .50 },
   cuclillas: { y: -.255, ml: 2.05, mr: 2.05, pl: -2.15, pr: -2.15, bl: 1.05, br: 1.25, ol: .12, or: .02, al: .35, ar: .10, t: .26, c: .20 },
+  puntas: { y: -.01, ml: -.12, mr: -.12, pl: 0, pr: 0, bl: 1.35, br: 1.35, ol: .06, or: .06, al: .05, ar: .05, t: 1.02, c: .25 },
+  flamenco: { y: 0, ml: 0, mr: 1.05, pl: 0, pr: -1.85, bl: .15, br: .15, ol: 1.15, or: 1.15, al: .15, ar: .15, t: 0, c: 0 },
+  telefono: { y: 0, ml: 0, mr: 0, pl: 0, pr: 0, bl: .10, br: 1.35, ol: .14, or: .42, al: .30, ar: 2.15, t: 0, c: 0 },
   mano: { y: -.155, ml: 1.45, mr: 1.45, pl: -1.35, pr: -1.35, bl: .35, br: .80, ol: .1, or: .0, al: .5, ar: .05, t: .32, c: .30 }
 };
 import { Cara, viste } from './gente.js';

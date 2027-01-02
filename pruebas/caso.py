@@ -47,6 +47,21 @@ if paso()=='f-caso-hilo':
         if z%3==0:di('hilo',E("[__milo.his.fase.tiene,+__milo.his.fase.t.toFixed(1)]"))
         if paso()!='f-caso-hilo':break
     E("B.quieto();0")
+if paso()=='f-caso-baile':
+    n=0
+    for z in range(400):
+        if paso()!='f-caso-baile':break
+        fs_=E("(()=>{const f=__milo.his.fase;return [f.fas,f.ron,f.iB,f.sec[f.ron][f.iB]||'',+f.t.toFixed(1)]})()")
+        if fs_[0]=='tu':
+            k=fs_[3]
+            if not n and fs_[2]==1:k='pata' if k!='pata' else 'arriba';di('a proposito mal',k)
+            E("B.post({%s:1});B.espera(22);0"%k)
+            if n<9:F(f'54baile{n}')
+            n+=1;E("B.post();B.espera(16);0")
+            if z<3 or n%3==0:di('baile',fs_)
+        else:
+            E("B.espera(24);0")
+            if fs_[0]=='mira' and fs_[2]>=0 and z<30:F(f'53mira{fs_[1]}{fs_[2]}')
 if paso()=='f-caso-migas':
     for z in range(40):
         E("B.hasta(()=>__milo.his.paso!=='f-caso-migas',60,()=>{const p=__milo.his.fase.sig_;B.dir(p.x,p.z,1)})");F(f'54migas{z:02d}') if z<10 else 0
