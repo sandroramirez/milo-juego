@@ -20,7 +20,7 @@ export class EnParque extends EnJardin {
   cosas() {
     const E = this.e, h = this.h, c = h.cap3, K = this.k = c.k, W = this.W; this.alt = K.alt; this.m.alt = this.b.p.alt = K.alt; this.m.enAire = this.b.p.enAire = false; for (const o of [c.lu.g, c.ma.g, c.ab, c.vela, c.car, c.cinta.e]) o.visible = false; c.co.ver(false); W.pelota.position.set(-2.4, .06, 57.8); W.vp.set(0, 0, 0);
     const si = silla(); si.position.copy(AB); si.rotation.y = RA; E.add(si); W.cajas.push({ x: AB.x, z: AB.z, w: .5, d: .5, h: .6, low: 0, r: .30 }); const r = h.ab.raiz, y = r.position.y; E.add(r); r.position.set(AB.x + Math.sin(RA) * .02, y - .02, AB.z + Math.cos(RA) * .02); r.rotation.set(0, RA, 0); r.visible = true;
-    const q = manta(); q.position.copy(MANTA); q.rotation.y = .5; E.add(q); this.fu.forEach((f, i) => { if (i) { f.r = .66; f.alto = true; } }); this.pat = c.pat; this.mama = c.mama; this.mama.nada = false; K.viento = -2.2; this.suyo(E, K);
+    const q = manta(); q.position.copy(MANTA); q.rotation.y = .5; E.add(q); this.fu.forEach((f, i) => { if (i) { f.r = 1.05; f.alto = true; } }); this.pat = c.pat; this.mama = c.mama; this.mama.nada = false; K.viento = -2.2; this.suyo(E, K);
   }
   tierras() { for (const f of this.fu) f.k = 0; }
   // --- los patos: pasean juntos por la orilla y se apartan de Milo
@@ -38,12 +38,14 @@ export class EnParque extends EnJardin {
   // --- el viento: sopla por rachas, dobla los rastros y levanta los olores
   viento(dt, t) { const K = this.k, r = this.rf = Math.pow(Math.max(0, Math.sin(t * .62)), 2.5); if (!this.manda) { K.fuerza += (.30 + .55 * r - K.fuerza) * Math.min(1, dt * 3); K.viento += Math.sin(t * .13) * .08 * dt; } }
   olor(Q, C, N, t) {
-    super.olor(Q, C, N, t); const F = this.fu.filter(f => !f.no && !this.hall.has(f.id)); if (!F.length) return; const K = this.k, vx = Math.sin(K.viento), vz = Math.cos(K.viento), r = this.rf || 0;
-    for (let i = 0; i < N; i++) { const f = F[i % F.length], h2 = (i * .7548) % 1, a = f.alto ? 1 - (f.k || 0) : 0, j = i * 3, s = (i % 5 ? .16 + .60 * h2 : .10) * r; if (!(i % 5) && a) Q[j + 1] += .50 * a + .05 * Math.sin(t * 2 + i); Q[j] += vx * s; Q[j + 2] += vz * s; Q[j + 1] += this.alt(clamp(Q[j], -12.9, 12.9), clamp(Q[j + 2], 48.1, 71.9)) * .9; }
+    this.guiado = false; super.olor(Q, C, N, t); const F = this.fu.filter(f => !f.no && !this.hall.has(f.id)); if (!F.length) return; const K = this.k, vx = Math.sin(K.viento), vz = Math.cos(K.viento), r = this.rf || 0;
+    for (let i = 0; i < N; i++) { if (i % 6 === 3 && this.guiado) continue; const f = F[i % F.length], h2 = (i * .7548) % 1, a = f.alto ? 1 - (f.k || 0) : 0, j = i * 3, s = (i % 5 ? .16 + .60 * h2 : .10) * r; if (!(i % 5) && a) Q[j + 1] += .50 * a + .05 * Math.sin(t * 2 + i); Q[j] += vx * s; Q[j + 2] += vz * s; Q[j + 1] += this.alt(clamp(Q[j], -12.9, 12.9), clamp(Q[j + 2], 48.1, 71.9)) * .9; }
   }
   // primero hocico arriba, para atrapar el olor que anda en el aire; después, abajo
   listoPara(f, dt) { if (!f.alto || f.k >= 1) return true; const m = this.m; if (m.quiere.arriba && m.vel < .15) { f.k = Math.min(1, (f.k || 0) + dt / 1.3); if ((this.tc = (this.tc || 0) - dt) < 0) { this.tc = .30; this.son.olfateo(); } if (f.k >= 1) this.son.clic(2); } return false; }
-  avisa(f) { return f.alto && !(f.k >= 1) ? f.k > .05 ? '¡Eso! Ya está bajando…' : 'El viento levantó el olor. Hocico [arriba]' : f.alto ? 'Ahora sí: huele con [abajo]' : ''; }
+  // lo que flota se ve sin bajar el hocico
+  get nMin() { if (this.h.paso !== 'f-caso' || this.esc) return 0; let d = 9; for (const f of this.fu) if (f.alto && !f.no && !this.hall.has(f.id)) d = Math.min(d, Math.hypot(f.o.x - this.m.pos.x, f.o.z - this.m.pos.z)); return .75 * clamp((3.6 - d) / 1.2); }
+  avisa(f) { return f.alto && !(f.k >= 1) ? f.k > .05 ? '¡Eso! Ya lo atrapas…' : 'El viento levantó el olor. Hocico [arriba]' : ''; }
   actualizar(dt, t) { this.viento(dt, t); super.actualizar(dt, t); this.patos(dt, t); }
   entra() { super.entra(); this.son.tema = 'parque'; this.ponPatos(); this.manda = false; }
   encarga() { this.di(this.caso.nivel === 3 ? `¿Tú viste algo, Milo? Averigua quién fue. Y ojo: si en un recuerdo no pasa ${this.H.obj}, es de otro rato.` : '¿Tú viste algo, Milo? Pregúntales a todos, huele bien y dime quién miente.', this.caso.nivel === 3 ? 5.2 : 4); }
