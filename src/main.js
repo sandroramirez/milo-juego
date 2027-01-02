@@ -22,6 +22,7 @@ import { Anio } from './anio.js';
 import { Caso, casoDeHoy } from './caso.js';
 import { Sabana } from './sabana.js';
 import { Bolso } from './bolso.js';
+import { Chocolate } from './chocolate.js';
 import { portadaCaso, diaPedido } from './portada_caso.js';
 import { casoDelDia } from './casos.js';
 import { aparece } from './humanos.js';
@@ -80,7 +81,7 @@ async function arranca() {
   // solo el primero de enero: la noche de las luciérnagas. No toca el avance guardado
   const entraAnio = async a => { await cargaJardin(); await document.fonts?.load('800 60px Grandstander').catch(() => { }); his.fase = new Anio(his, { R, anio: a, movil, panuelos, pp }); jardin.mGotas.uniforms.k.value *= .5; his.fase.entra(); hermano.p.grupo.visible = true; foco.copy(milo.pos).setY(.22); compila(); };
   // ¿quién fue?: un caso corto dentro de la casa. Solo hace falta Tyrion, y no toca el avance guardado
-  const entraCaso = async (caso = casoDelDia(diaPedido())) => { const J = caso.mapa === 'jardin', [, gl, gt] = await Promise.all([J ? cargaJardin() : cargaHermano(), glb('lucia.glb'), glb('mateo.glb')]); if (pidiendo) await pidiendo.catch(() => { }); await document.fonts?.load('800 60px Grandstander').catch(() => { }); if (!J) his.cap2 = null; his.fase = new ({ sabana: Sabana, bolso: Bolso }[caso.historia] || Caso)(his, { hermano, molde, moldeH, movil, lucia: gl.scene.getObjectByName('lucia'), mateo: gt.scene.getObjectByName('mateo'), caso }); if (J) jardin.mGotas.uniforms.k.value = 1; his.fase.entra(); hermano.p.grupo.visible = true; foco.copy(milo.pos).setY(.22); compila(); };
+  const entraCaso = async (caso = casoDelDia(diaPedido())) => { const J = caso.mapa === 'jardin', [, gl, gt] = await Promise.all([J ? cargaJardin() : cargaHermano(), glb('lucia.glb'), glb('mateo.glb')]); if (pidiendo) await pidiendo.catch(() => { }); await document.fonts?.load('800 60px Grandstander').catch(() => { }); if (!J) his.cap2 = null; his.fase = new ({ sabana: Sabana, bolso: Bolso, chocolate: Chocolate }[caso.historia] || Caso)(his, { hermano, molde, moldeH, movil, lucia: gl.scene.getObjectByName('lucia'), mateo: gt.scene.getObjectByName('mateo'), caso }); if (J) jardin.mGotas.uniforms.k.value = 1; his.fase.entra(); hermano.p.grupo.visible = true; foco.copy(milo.pos).setY(.22); compila(); };
   his.fotoGrande = async (w, h, q) => { const d = pp.desenfoque; R.setPixelRatio(1); R.setSize(w, h, false); pp.medida(w, h); cam.aspect = w / h; cam.fov = 54; cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.position.copy(q.fijo); cam.lookAt(q.ve); cam.updateMatrixWorld(); pp.desenfoque = 0; pp.dibuja(E, cam, t); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(lienzo, 0, 0); pp.desenfoque = d; ajusta(); camara(.001); pp.dibuja(E, cam, t); return c; };
   // un guiño desde el primer día: un globo asoma detrás del sofá
   { const b = globo(0, 0); b.position.set(-2.80, .985, .42); b.rotation.z = -.22; b.scale.setScalar(.92); mundo.g.add(b); }

@@ -15,7 +15,7 @@ txt=lambda:E("document.getElementById('d-quien').textContent+': '+document.getEl
 def hasta(t,clave='__milo.his.fase.t'):E(f"(()=>{{let n=0;while({clave}<{t}&&n++<2400)__milo.paso(1/60)}})()")
 # camina; si algo estorba, rodea por un punto intermedio
 def ve(x,z,r=.35):
-    VIA=[(2.9,7.4),(2.4,4.6),(.6,5.9),(-.9,6.3),(1.6,9.2),(-.9,8.6)] if hi=='sabana' else [(.3,.9),(.15,-.5),(1.3,1.2)]
+    VIA=[(2.9,7.4),(2.4,4.6),(.6,5.9),(-.9,6.3),(1.6,9.2),(-.9,8.6)] if hi in('sabana','chocolate') else [(.3,.9),(.15,-.5),(1.3,1.2)]
     for k in range(6):
         s=E(f"B.ir({x},{z},{r},.8,240)")
         if 'ATASCO' not in s:return s
@@ -32,7 +32,7 @@ n=E("__milo.his.fase.nRec")
 for i in range(n):
     f=E(f"(()=>{{const f=__milo.his.fase.fu[{i}];return [f.o.x,f.o.z,f.quien||'-',!!f.q?.viejo]}})()");s=ve(f[0],f[1],.48)
     E("B.post({abajo:1});B.espera(50);0");F(f'3{i}a') if i==1 else 0
-    if hi=='sabana' and i:E("B.post({abajo:1,pata:1});B.espera(60);0");F(f'3{i}b') if i==1 else 0;E("B.espera(70);B.post({abajo:1});B.espera(50);0")
+    if hi in('sabana','chocolate') and i:E("B.post({abajo:1,pata:1});B.espera(60);0");F(f'3{i}b') if i==1 else 0;E("B.espera(70);B.post({abajo:1});B.espera(50);0")
     di('recuerdo',i,f[2:],s,E("__milo.his.fase.esc?.id||'NADA'"));E("B.post();0")
     for t in((2.0,4.0,6.0) if i==0 else (2.4,5.4)):hasta(t,'(__milo.his.fase.esc||{t:99}).t');F(f'4{i}{t}')
     E("B.hasta(()=>!__milo.his.fase.esc,900)");E("B.espera(40);0")

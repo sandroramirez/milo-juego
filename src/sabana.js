@@ -16,37 +16,52 @@ function manta(h, rh, R, tex, mat) {
   for (let j = 0; j < L; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals();
   const G = new THREE.Group(), o = new THREE.Mesh(g, mat || new THREE.MeshStandardMaterial({ map: tex, roughness: .95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .07 })); o.castShadow = o.receiveShadow = !mat; G.add(o); if (!mat) { const n = new THREE.MeshStandardMaterial({ color: 0x1a1214, roughness: .35 }); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(rh * .19, 20, 16), n); e.scale.set(.82, 1.25, .35); const a = s * .40, y = h - rh * .88; e.position.set(Math.sin(a) * rh * 1.0, y, Math.cos(a) * rh * 1.0); e.rotation.y = a; G.add(e); } } return G;
 }
-export class Sabana extends Caso {
+// lo que comparte cualquier travesura del jardín: la silla de la abuela, el cojín de Milo y los recuerdos enterrados
+export class EnJardin extends Caso {
   get plano() { return JARDIN; }
-  get prim() { return { o: SOGA, n: 'Tela', carta: 'La bajaron de muy arriba', ruta: [[2.9, 6.9], [3.4, 7.5], [4.1, 8.0], [SOGA.x, SOGA.z]] }; }
   cosas() {
-    const E = this.e, h = this.h, j = this.j = h.cap2.j; h.cap2.alFinal(); h.cap2 = null; let tx = null; j.e.traverse(o => { if (o.material?.emissiveMap) tx = o.material.map; }); tx = tx.clone(); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.needsUpdate = true;
-    this.fa_ = { nino: manta(1.06, .185, .33, tx), tyrion: manta(.74, .150, .27, tx), milo: manta(.37, .108, .175, tx) }; for (const k in this.fa_) { this.fa_[k].visible = false; E.add(this.fa_[k]); } this.gO = manta(.34, .11, .20, null, new THREE.MeshBasicMaterial()).children[0].geometry;
+    const E = this.e, h = this.h, j = this.j = h.cap2.j; h.cap2.alFinal(); h.cap2 = null;
     const si = silla(); si.position.set(AB.x, 0, AB.z); si.rotation.y = RA; E.add(si); this.W.cajas.push({ x: AB.x, z: AB.z, w: .5, d: .5, h: .6, low: 0, r: .30 }); const r = h.ab.raiz, y = r.position.y; E.add(r); r.position.set(AB.x + Math.sin(RA) * .02, y - .02, AB.z + Math.cos(RA) * .02); r.rotation.set(0, RA, 0);
     const c = new THREE.Mesh(new THREE.SphereGeometry(.30, 40, 20), new THREE.MeshStandardMaterial({ color: 0xe2a02c, roughness: .95 })); { const p = c.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), yy = p.getY(i), z = p.getZ(i), d = Math.hypot(x, z) / .30; p.setY(i, yy * .24 - (yy > 0 ? .030 * Math.exp(-d * d * 22) : 0)); } c.geometry.computeVertexNormals(); } c.scale.set(1.12, 1, 1.0); c.position.copy(COJIN).setY(.06); c.receiveShadow = c.castShadow = true; E.add(c);
     // un montoncito de tierra sobre cada recuerdo
     this.fu.forEach((f, i) => { if (!i) return; f.r = .62; f.tierra = j.montones[0].o.clone(); E.add(f.tierra); });
     for (const q of j.montones) q.listo = true; if (j.salida) j.salida.visible = false; if (j.arco) j.arco.visible = false; j.cuerda.visible = false;
+    this.suyo(E, j);
   }
-  deOlor(color) { const g = new THREE.Group(), o = new THREE.Mesh(this.gO || new THREE.SphereGeometry(.2, 24, 18), new THREE.MeshBasicMaterial()); o.position.y = -.17; g.add(o); return { raiz: g, u: encarna(g, color) }; }
-  coloca() { this.h.cara('seria'); for (const k in this.fa_) this.fa_[k].visible = false; this.fan_ = null; this.ghM = false; for (const n in this.ninos) this.tapa(this.ninos[n], false); for (const f of this.fu) if (f.tierra) { f.k = 0; f.tierra.visible = !f.no; if (!f.no) f.tierra.position.set(f.o.x, .03, f.o.z); } this.son.tema = 'jardin'; }
-  repite() { const m = this.m, b = this.b; this.hall.clear(); this.miraN = null; this.disi = 0; this.dor = undefined; this.fotoC = null; m.siempreSentado = false; m.mirar = null; m.ladeaM = 0; this.entra(); this.son.tema = 'jardin'; void b; }
+  suyo() { }
+  tierras() { for (const f of this.fu) if (f.tierra) { f.k = 0; f.tierra.visible = !f.no; if (!f.no) f.tierra.position.set(f.o.x, .03, f.o.z); } }
+  repite() { const m = this.m; this.hall.clear(); this.miraN = null; this.disi = 0; this.dor = undefined; this.fotoC = null; m.siempreSentado = false; m.mirar = null; m.ladeaM = 0; this.entra(); }
   entra() { super.entra(); this.son.tema = 'jardin'; }
   // excavar: oler de cerca y usar la pata a la vez
   listoPara(f, dt) { if (!f.tierra || f.k >= 1) return true; const m = this.m; if (m.quiere.abajo && m.quiere.pata && m.vel < .1) { m.quiereCavar = 1; f.k = Math.min(1, f.k + dt / 1.9); if ((this.tc = (this.tc || 0) - dt) < 0) { this.tc = .17; this.j.tierra(f.o.x, .10, f.o.z, m.rumbo); this.son.cavar(m.pos); } if (f.k >= 1) { this.son.clic(2); m.quiereCavar = 0; } } return false; }
   avisa(f) { return f.tierra && f.k < 1 ? f.k > .05 ? '¡Sigue, ya se asoma algo!' : 'Hay algo enterrado. Excava: [abajo] y [pata]' : ''; }
   actualizar(dt, t) { this.m.quiereCavar = 0; super.actualizar(dt, t); for (const f of this.fu) if (f.tierra && !f.no) { const k = f.k || 0; f.tierra.scale.set(.82 + k * .25, .95 - k * .70, .82 + k * .25); } }
+  empieza(dt, T) {
+    const h = this.h, m = this.m, una = k => this.una(k); h.bloqueo = true; h.pista(''); h.objetivo(''); m.jadeo = 0; this.duerme(true); const dz = T < 3.7; m.forzado = T < 4.1; m.quiere.agachar = T < 4.1 ? 1 : 0; m.duerme = dz; if (!dz && T < 4) m.cierraOjos = 0; m.alegria = dz ? .05 : .5; if (h.ocio) h.ocio.zz = dz;
+    if (T > .5 && una('t')) h.titulo('¿Quién fue?', this.H.titulo); if (T > 1.2 && una('r')) this.son.suspiro(); if (T > 3.7 && una('a')) { h.cola = []; this.son.voz(5, 1.35); this.son.golpe(.8); m.siente('alerta', 1.6); this.di(this.txt.grito, 3.6); Object.assign(h.quiereP, { b: -.35, a: -.9, bz: .2 }); } if (T > 4.3 && T < 7.6) h.mirada = V(4.7, 1.3, 8.9); m.mirar = T > 3.8 && T < 7.7 ? V(4.7, 1.2, 8.9) : null;
+    if (T > 7.5 && una('b')) { Object.assign(h.quiereP, { b: 0, a: 0, bz: 0 }); m.siente('culpa', 3.0); this.di(this.txt.sospecha, 2.6); } if (T > 7.5 && T < 10.6) m.mirar = V(AB.x, 1.1, AB.z); if (T > 10.4 && una('c')) { m.siente('tierno', 2.5); this.encarga(); } m.ladeaM = T > 10.6 && T < 13 ? .28 : 0; if (T > 13.6) { m.ladeaM = 0; m.mirar = null; h.bloqueo = false; this.son.capa = 1; this.ir('f-caso'); }
+  }
+  tomaPrimera(v) { return { fijo: V(v ? 3.25 : 3.05, v ? 1.05 : .85, v ? 6.15 : 6.45), ve: V(v ? 4.25 : 4.05, v ? .68 : .72, 8.6) }; }
+  encuadre(foto) {
+    const v = foto || innerWidth < innerHeight, p = this.h.paso, T = this.t, F = (a, b) => ({ fijo: V(...a), ve: V(...b) }); if (this.esc) return super.encuadre(foto);
+    if (p === 'f-caso0') { if (T < 4.5) return v ? F([4.35, .45, 7.55], [3.34, .34, 6.35]) : F([4.25, .36, 7.35], [3.34, .20, 6.35]); if (T < 7.5) return v ? F([3.95, .95, 7.75], [2.35, .78, 6.30]) : F([3.75, .85, 7.45], [2.35, .78, 6.30]); if (T > 12) return F([3.02, .74, 5.22], [3.86, .40, 7.5]); return v ? F([4.40, .34, 7.40], [3.44, .22, 6.45]) : F([4.20, .30, 7.20], [3.44, .20, 6.45]); }
+    if (p === 'f-caso-fin') { if (T < 15.6) { const J = this.culpable === 'tyrion' ? [JARDIN.ty[0], .75, 0, .55] : JARDIN.p[this.culpable], k = J[0], f = this.fr || V(0, 0, 1), l = v ? 1.9 : 2.05, e = J[3], a = this.culpable === 'tyrion' ? .38 : .62; return { fijo: V(k.x + f.x * l + f.z * e, v ? .80 : .72, k.z + f.z * l - f.x * e), ve: V(k.x + f.x * .25, a, k.z + f.z * .25) }; } if (T < 21.4) return v ? F([4.35, .95, 8.45], [2.40, .58, 6.80]) : F([3.95, .85, 8.05], [2.45, .62, 6.66]); return v ? F([4.50, .66, 8.42], [2.48, foto ? .34 : .44, 6.95]) : F([4.40, .74, 8.50], [2.60, .50, 6.84]); } return null;
+  }
+}
+export class Sabana extends EnJardin {
+  get txt() { return { grito: '¡MI SÁBANA! Tendí tres. ¡Tres! Y ahí solo hay dos.', sospecha: 'Miiilo… ¿no la habrás enterrado?' }; }
+  get prim() { return { o: SOGA, n: 'Tela', carta: 'La bajaron de muy arriba', ruta: [[2.9, 6.9], [3.4, 7.5], [4.1, 8.0], [SOGA.x, SOGA.z]] }; }
+  suyo(E, j) {
+    let tx = null; j.e.traverse(o => { if (o.material?.emissiveMap) tx = o.material.map; }); tx = tx.clone(); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.needsUpdate = true;
+    this.fa_ = { nino: manta(1.06, .185, .33, tx), tyrion: manta(.74, .150, .27, tx), milo: manta(.37, .108, .175, tx) }; for (const k in this.fa_) { this.fa_[k].visible = false; E.add(this.fa_[k]); } this.gO = manta(.34, .11, .20, null, new THREE.MeshBasicMaterial()).children[0].geometry;
+  }
+  deOlor(color) { const g = new THREE.Group(), o = new THREE.Mesh(this.gO || new THREE.SphereGeometry(.2, 24, 18), new THREE.MeshBasicMaterial()); o.position.y = -.17; g.add(o); return { raiz: g, u: encarna(g, color) }; }
+  coloca() { this.h.cara('seria'); for (const k in this.fa_) this.fa_[k].visible = false; this.fan_ = null; this.ghM = false; for (const n in this.ninos) this.tapa(this.ninos[n], false); this.tierras(); }
   lleva(g, P, u, an, t) { g.position.copy(P); g.rotation.set(.35 * an + Math.sin(t * 5) * .12, this.va.ry + Math.sin(t * 2.4) * .35, Math.sin(t * 6) * .16 * an, 'YXZ'); g.scale.set(1 + .10 * Math.sin(t * 7), 1 - .08 * Math.sin(t * 7), 1 + .10 * Math.cos(t * 6)); }
   primera(T, dt, t, una, vuela, son) {
     const m = this.m; this.pose(4.10, 7.62, .52 - 1.3 * suave(4.6, 7.4, T), dt); if (una('g')) { this.va = this.suelta('#9dffb8'); this.va.ry = .4; this.cv = this.curva([[4.72, 8.98], [4.55, 8.45], [3.75, 8.10], [2.55, 8.60]]); }
     const u = (T - 1.2) / 6.0, p = vuela(u, this.cv, .50); p.y += .95 * (1 - suave(.05, .34, u)); this.va.raiz.position.copy(p); this.va.ve = suave(.3, 1, T); m.mirar = p; m.alzaCab = .30 * suave(.8, 1.6, T) * (1 - suave(3.4, 4.6, T)); m.ladeaM = T > 5 && T < 8 ? .26 : 0; if (T > 1.3 && una('ro')) son.roce(SOGA, 1.4);
     if (T > 1.5 && una('a')) this.di('¡La descolgaron! Tú ahí no llegas ni con escalera.', 3); if (T > 5.2 && una('b')) this.di('Y se fue flotando. Con ese olor tan revuelto no se ve quién iba debajo.', 3.4);
-  }
-  tomaPrimera(v) { return { fijo: V(v ? 3.25 : 3.05, v ? 1.05 : .85, v ? 6.15 : 6.45), ve: V(v ? 4.25 : 4.05, v ? .68 : .72, 8.6) }; }
-  empieza(dt, T) {
-    const h = this.h, m = this.m, una = k => this.una(k); h.bloqueo = true; h.pista(''); h.objetivo(''); m.jadeo = 0; this.duerme(true); const dz = T < 3.7; m.forzado = T < 4.1; m.quiere.agachar = T < 4.1 ? 1 : 0; m.duerme = dz; if (!dz && T < 4) m.cierraOjos = 0; m.alegria = dz ? .05 : .5; if (h.ocio) h.ocio.zz = dz;
-    if (T > .5 && una('t')) h.titulo('¿Quién fue?', this.H.titulo); if (T > 1.2 && una('r')) this.son.suspiro(); if (T > 3.7 && una('a')) { h.cola = []; this.son.voz(5, 1.35); this.son.golpe(.8); m.siente('alerta', 1.6); this.di('¡MI SÁBANA! Tendí tres. ¡Tres! Y ahí solo hay dos.', 3.6); Object.assign(h.quiereP, { b: -.35, a: -.9, bz: .2 }); } if (T > 4.3 && T < 7.6) h.mirada = V(4.7, 1.3, 8.9); m.mirar = T > 3.8 && T < 7.7 ? V(4.7, 1.2, 8.9) : null;
-    if (T > 7.5 && una('b')) { Object.assign(h.quiereP, { b: 0, a: 0, bz: 0 }); m.siente('culpa', 3.0); this.di('Miiilo… ¿no la habrás enterrado?', 2.6); } if (T > 7.5 && T < 10.6) m.mirar = V(AB.x, 1.1, AB.z); if (T > 10.4 && una('c')) { m.siente('tierno', 2.5); this.encarga(); } m.ladeaM = T > 10.6 && T < 13 ? .28 : 0; if (T > 13.6) { m.ladeaM = 0; m.mirar = null; h.bloqueo = false; this.son.capa = 1; this.ir('f-caso'); }
   }
   // el fantasma sigue a quien lo lleva puesto
   sigue(t) {
@@ -73,10 +88,6 @@ export class Sabana extends Caso {
     if (T > 24.4 && una('n')) { this.son.foto(); this.toma_(); } if (T > 25.3 && una('o')) { this.son.exito(); this.son.capa = 3; this.panel(); }
   }
   get pie() { return [`Hoy fue ${NOMBRE[this.culpable]}.`, 'Yo no vi nada. Buuu.']; }
-  encuadre(foto) {
-    const v = foto || innerWidth < innerHeight, p = this.h.paso, T = this.t, F = (a, b) => ({ fijo: V(...a), ve: V(...b) }); if (this.esc) return super.encuadre(foto);
-    if (p === 'f-caso0') { if (T < 4.5) return v ? F([4.35, .45, 7.55], [3.34, .34, 6.35]) : F([4.25, .36, 7.35], [3.34, .20, 6.35]); if (T < 7.5) return v ? F([3.95, .95, 7.75], [2.35, .78, 6.30]) : F([3.75, .85, 7.45], [2.35, .78, 6.30]); if (T > 12) return F([3.02, .74, 5.22], [3.86, .40, 7.5]); return v ? F([4.40, .34, 7.40], [3.44, .22, 6.45]) : F([4.20, .30, 7.20], [3.44, .20, 6.45]); }
-    if (p === 'f-caso-fin') { if (T < 15.6) { const J = this.culpable === 'tyrion' ? [JARDIN.ty[0], .75, 0, .55] : JARDIN.p[this.culpable], k = J[0], f = this.fr || V(0, 0, 1), l = v ? 1.9 : 2.05, e = J[3], a = this.culpable === 'tyrion' ? .38 : .62; return { fijo: V(k.x + f.x * l + f.z * e, v ? .80 : .72, k.z + f.z * l - f.x * e), ve: V(k.x + f.x * .25, a, k.z + f.z * .25) }; } if (T < 21.4) return v ? F([4.35, .95, 8.45], [2.40, .58, 6.80]) : F([3.95, .85, 8.05], [2.45, .62, 6.66]); return v ? F([4.50, .66, 8.42], [2.48, foto ? .34 : .44, 6.95]) : F([4.40, .74, 8.50], [2.60, .50, 6.84]); } return null;
-  }
+
 }
-void hip;
+export { V, AB, RA, JARDIN, clamp, suave, ang };
