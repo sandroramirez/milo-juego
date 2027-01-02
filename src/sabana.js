@@ -18,7 +18,7 @@ function manta(h, rh, R, tex, mat) {
 }
 export class Sabana extends Caso {
   get plano() { return JARDIN; }
-  get prim() { return { o: SOGA, carta: 'La bajaron de muy arriba', ruta: [[2.9, 6.9], [3.4, 7.5], [4.1, 8.0], [SOGA.x, SOGA.z]] }; }
+  get prim() { return { o: SOGA, n: 'Tela', carta: 'La bajaron de muy arriba', ruta: [[2.9, 6.9], [3.4, 7.5], [4.1, 8.0], [SOGA.x, SOGA.z]] }; }
   cosas() {
     const E = this.e, h = this.h, j = this.j = h.cap2.j; h.cap2.alFinal(); h.cap2 = null; let tx = null; j.e.traverse(o => { if (o.material?.emissiveMap) tx = o.material.map; }); tx = tx.clone(); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.needsUpdate = true;
     this.fa_ = { nino: manta(1.06, .185, .33, tx), tyrion: manta(.74, .150, .27, tx), milo: manta(.37, .108, .175, tx) }; for (const k in this.fa_) { this.fa_[k].visible = false; E.add(this.fa_[k]); } this.gO = manta(.34, .11, .20, null, new THREE.MeshBasicMaterial()).children[0].geometry;

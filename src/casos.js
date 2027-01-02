@@ -13,7 +13,7 @@ export const MAPAS = {
   casa: { lugar: 'La casa', sitios: { mesa: ['junto a la mesa', 'la mesa'], alfombra: ['al borde de la alfombra', 'la alfombra'], sofa: ['delante del sofá', 'el sofá'] } },
   jardin: { lugar: 'El jardín', sitios: { arbol: ['bajo el árbol', 'el árbol'], seto: ['junto al seto', 'el seto'], puerta: ['frente a la puerta', 'la puerta'] } }
 };
-export const HISTORIAS = { media: { mapa: 'casa', titulo: 'La media perdida', obj: 'la media' }, sabana: { mapa: 'jardin', titulo: 'La sábana voladora', obj: 'la sábana' } };
+export const HISTORIAS = { media: { mapa: 'casa', titulo: 'La media perdida', obj: 'la media' }, sabana: { mapa: 'jardin', titulo: 'La sábana voladora', obj: 'la sábana' }, bolso: { mapa: 'casa', titulo: 'El bolso de la abuela', obj: 'el bolso' } };
 // días contados en el calendario de quien juega: cambia a su medianoche
 export const diaN = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 export const fechaDe = n => { const d = new Date(n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };

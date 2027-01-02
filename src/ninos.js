@@ -9,6 +9,8 @@ const POSES = {
   celebra: { y: 0, ml: 0, mr: 0, pl: 0, pr: 0, bl: 2.75, br: 2.75, ol: .35, or: .35, al: .25, ar: .25, t: -.05, c: -.18 },
   choca: { y: 0, ml: 0, mr: 0, pl: 0, pr: 0, bl: .05, br: 1.95, ol: .12, or: -.10, al: .2, ar: .30, t: .05, c: 0 },
   sujeta: { y: 0, ml: 0, mr: 0, pl: 0, pr: 0, bl: 1.25, br: 1.45, ol: .02, or: .02, al: .85, ar: .85, t: -.06, c: -.42 },
+  senora: { y: 0, ml: 0, mr: 0, pl: 0, pr: 0, bl: .35, br: 1.15, ol: .16, or: .02, al: 1.35, ar: 1.05, t: .20, c: -.06 }, // imita a la abuela: bolso al brazo y dedito
+  vuela: { y: 0, ml: .30, mr: -.10, pl: -.55, pr: -.35, bl: .25, br: .25, ol: 1.45, or: 1.45, al: .12, ar: .12, t: .06, c: -.16 },
   mano: { y: -.155, ml: 1.45, mr: 1.45, pl: -1.35, pr: -1.35, bl: .35, br: .80, ol: .1, or: .0, al: .5, ar: .05, t: .32, c: .30 }
 };
 import { Cara, viste } from './gente.js';
