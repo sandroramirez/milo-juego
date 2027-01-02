@@ -15,9 +15,9 @@ txt=lambda:E("document.getElementById('d-quien').textContent+': '+document.getEl
 def hasta(t,clave='__milo.his.fase.t'):E(f"(()=>{{let n=0;while({clave}<{t}&&n++<2400)__milo.paso(1/60)}})()")
 # camina; si algo estorba, rodea por un punto intermedio
 def ve(x,z,r=.35):
-    VIA=[(-4.3,53.2),(-5.0,56.2),(-2.6,57.6),(.9,57.7),(-7.6,51.3),(-2.2,53.6)] if hi=='cometa' else [(2.9,7.4),(2.4,4.6),(.6,5.9),(-.9,6.3),(1.6,9.2),(-.9,8.6)] if hi in('sabana','chocolate','puerta') else [(.3,.9),(.15,-.5),(1.3,1.2)]
+    VIA=[(-4.3,53.2),(-5.0,56.2),(-2.6,57.6),(.9,57.7),(-7.6,51.3),(-2.2,53.6)] if hi in('cometa','picnic') else [(2.9,7.4),(2.4,4.6),(.6,5.9),(-.9,6.3),(1.6,9.2),(-.9,8.6)] if hi in('sabana','chocolate','puerta') else [(.3,.9),(.15,-.5),(1.3,1.2)]
     for k in range(6):
-        s=E(f"B.ir({x},{z},{r},{1 if hi=='cometa' else .8},{600 if hi=='cometa' else 240})")
+        s=E(f"B.ir({x},{z},{r},{1 if hi in('cometa','picnic') else .8},{600 if hi in('cometa','picnic') else 240})")
         if 'ATASCO' not in s:return s
         p=E("[__milo.milo.pos.x,__milo.milo.pos.z]");v=sorted(VIA,key=lambda a:((a[0]-p[0])**2+(a[1]-p[1])**2)**.5*.6+((a[0]-x)**2+(a[1]-z)**2)**.5)[k%3];E(f"B.ir({v[0]},{v[1]},.35,.8,300)")
     return 'NO LLEGA '+s
@@ -33,7 +33,7 @@ for i in range(n):
     f=E(f"(()=>{{const f=__milo.his.fase.fu[{i}];return [f.o.x,f.o.z,f.quien||'-',!!f.q?.viejo]}})()");s=ve(f[0],f[1],.48)
     E("B.post({abajo:1});B.espera(50);0");F(f'3{i}a') if i==1 else 0
     if hi in('sabana','chocolate','puerta') and i:E("B.post({abajo:1,pata:1});B.espera(60);0");F(f'3{i}b') if i==1 else 0;E("B.espera(70);B.post({abajo:1});B.espera(50);0")
-    if hi=='cometa' and i:E("B.post({arriba:1});B.espera(50);0");F(f'3{i}b') if i==1 else 0;E("B.espera(60);B.post({abajo:1});B.espera(50);0")
+    if hi in('cometa','picnic') and i:E("B.post({arriba:1});B.espera(50);0");F(f'3{i}b') if i==1 else 0;E("B.espera(60);B.post({abajo:1});B.espera(50);0")
     di('recuerdo',i,f[2:],s,E("__milo.his.fase.esc?.id||'NADA'"));E("B.post();0")
     for t in((2.0,4.0,6.0) if i==0 else (2.4,5.4)):hasta(t,'(__milo.his.fase.esc||{t:99}).t');F(f'4{i}{t}')
     E("B.hasta(()=>!__milo.his.fase.esc,900)");E("B.espera(40);0")
@@ -46,6 +46,13 @@ if paso()=='f-caso-hilo':
         E("B.hasta(()=>__milo.his.paso!=='f-caso-hilo',45,()=>{const f=__milo.his.fase,p=f.tiene?{x:-6.4,z:52.6}:f.car.position;B.dir(p.x,p.z,1)})");F(f'54hilo{z:02d}') if z<12 else 0
         if z%3==0:di('hilo',E("[__milo.his.fase.tiene,+__milo.his.fase.t.toFixed(1)]"))
         if paso()!='f-caso-hilo':break
+    E("B.quieto();0")
+if paso()=='f-caso-migas':
+    for z in range(40):
+        E("B.hasta(()=>__milo.his.paso!=='f-caso-migas',60,()=>{const p=__milo.his.fase.sig_;B.dir(p.x,p.z,1)})");F(f'54migas{z:02d}') if z<10 else 0
+        if paso()!='f-caso-migas':break
+        di('migas',E("(()=>{const f=__milo.his.fase;return [+f.t.toFixed(1),f.pr,f.nM,'comidas',f.nC,'hueco',f.hueco]})()"))
+        if z==3:E("B.quieto();__milo.ctl.alLadrar();0")
     E("B.quieto();0")
 if paso()=='f-caso-busca':
     E("B.espera(200);0");F('54busca0');E("B.espera(200);0")

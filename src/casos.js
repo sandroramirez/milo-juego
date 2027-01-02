@@ -14,7 +14,7 @@ export const MAPAS = {
   jardin: { lugar: 'El jardín', sitios: { arbol: ['bajo el árbol', 'el árbol'], seto: ['junto al seto', 'el seto'], puerta: ['frente a la puerta', 'la puerta'] } },
   parque: { lugar: 'El parque', sitios: { subebaja: ['junto al sube y baja', 'el sube y baja'], farol: ['al pie del farol', 'el farol'], estanque: ['a la orilla del estanque', 'el estanque'] } }
 };
-export const HISTORIAS = { media: { mapa: 'casa', titulo: 'La media perdida', obj: 'la media' }, sabana: { mapa: 'jardin', titulo: 'La sábana voladora', obj: 'la sábana' }, bolso: { mapa: 'casa', titulo: 'El bolso de la abuela', obj: 'el bolso' }, chocolate: { mapa: 'jardin', titulo: 'El chocolate gigante', obj: 'el chocolate' }, puerta: { mapa: 'jardin', titulo: 'La puerta abierta', obj: 'la llave' }, juguetes: { mapa: 'casa', titulo: 'Los juguetes escondidos', obj: 'la canasta' }, cometa: { mapa: 'parque', titulo: 'La cometa perdida', obj: 'la cometa' } };
+export const HISTORIAS = { media: { mapa: 'casa', titulo: 'La media perdida', obj: 'la media' }, sabana: { mapa: 'jardin', titulo: 'La sábana voladora', obj: 'la sábana' }, bolso: { mapa: 'casa', titulo: 'El bolso de la abuela', obj: 'el bolso' }, chocolate: { mapa: 'jardin', titulo: 'El chocolate gigante', obj: 'el chocolate' }, puerta: { mapa: 'jardin', titulo: 'La puerta abierta', obj: 'la llave' }, juguetes: { mapa: 'casa', titulo: 'Los juguetes escondidos', obj: 'la canasta' }, cometa: { mapa: 'parque', titulo: 'La cometa perdida', obj: 'la cometa' }, picnic: { mapa: 'parque', titulo: 'El picnic desaparecido', obj: 'el picnic' } };
 // días contados en el calendario de quien juega: cambia a su medianoche
 export const diaN = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 export const fechaDe = n => { const d = new Date(n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
@@ -24,7 +24,9 @@ const PAREJAS = Object.keys(HISTORIAS).flatMap(h => CULPABLES.map(c => [h, c]));
 // cada vuelta recorre todas las parejas travesura + culpable; el mismo culpable nunca sale dos días seguidos
 const pega = l => l.reduce((p, x, i) => p + (i && l[i - 1][1] === x[1] ? 9 : 0) + (i && l[i - 1][0] === x[0] ? 1 : 0), 0);
 const BASES = {};
-function base(v) { if (BASES[v]) return BASES[v]; const r = azar(v * 7919 + 17); let mejor, men = 99; for (let k = 0; k < 600 && men > 1; k++) { const l = baraja(PAREJAS, r), p = pega(l); if (p < men) { men = p; mejor = l; } } return BASES[v] = mejor; }
+function base(v) { // se arma eligiendo al azar entre las que no repiten culpable ni travesura con la anterior
+  if (BASES[v]) return BASES[v]; const r = azar(v * 7919 + 17); let mejor, men = 99; for (let k = 0; k < 300 && men > 0; k++) { const q = baraja(PAREJAS, r), l = []; while (q.length) { const u = l.at(-1); let i = u ? q.findIndex(x => x[1] !== u[1] && x[0] !== u[0]) : 0; if (i < 0) i = q.findIndex(x => x[1] !== u[1]); l.push(q.splice(Math.max(0, i), 1)[0]); } const p = pega(l); if (p < men) { men = p; mejor = l; } } return BASES[v] = mejor;
+}
 function vuelta(v) { const l = base(v), u = base(v - 1).at(-1); if (l[0][1] !== u[1]) return l; let mejor = l, men = 99; for (let i = 1; i < l.length - 1; i++) { const q = [...l]; [q[0], q[i]] = [q[i], q[0]]; const p = pega(q) + (q[0][1] === u[1] ? 9 : 0); if (p < men) { men = p; mejor = q; } } return mejor; }
 export function casoDelDia(n, nivel = nivelDe(n)) {
   const N = PAREJAS.length, [historia, culpable] = vuelta(Math.floor(n / N))[((n % N) + N) % N], r = azar(n * 2654435761 | 0), H = HISTORIAS[historia], S = baraja(Object.keys(MAPAS[H.mapa].sitios), r), ino = baraja(CULPABLES.filter(k => k !== culpable), r), dice = {};

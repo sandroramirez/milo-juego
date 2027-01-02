@@ -15,6 +15,7 @@ const POSES = {
   vuela: { y: 0, ml: .30, mr: -.10, pl: -.55, pr: -.35, bl: .25, br: .25, ol: 1.45, or: 1.45, al: .12, ar: .12, t: .06, c: -.16 },
   cuerda: { y: 0, ml: .10, mr: -.10, pl: -.08, pr: -.08, bl: .55, br: .55, ol: .20, or: .20, al: 1.05, ar: 1.05, t: 0, c: 0 },
   apagado: { y: -.01, ml: .05, mr: .05, pl: -.12, pr: -.12, bl: .62, br: .62, ol: .05, or: .05, al: .05, ar: .05, t: .62, c: .50 },
+  cuclillas: { y: -.255, ml: 2.05, mr: 2.05, pl: -2.15, pr: -2.15, bl: 1.05, br: 1.25, ol: .12, or: .02, al: .35, ar: .10, t: .26, c: .20 },
   mano: { y: -.155, ml: 1.45, mr: 1.45, pl: -1.35, pr: -1.35, bl: .35, br: .80, ol: .1, or: .0, al: .5, ar: .05, t: .32, c: .30 }
 };
 import { Cara, viste } from './gente.js';
