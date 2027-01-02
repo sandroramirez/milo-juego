@@ -15,7 +15,7 @@ txt=lambda:E("document.getElementById('d-quien').textContent+': '+document.getEl
 def hasta(t,clave='__milo.his.fase.t'):E(f"(()=>{{let n=0;while({clave}<{t}&&n++<2400)__milo.paso(1/60)}})()")
 # camina; si algo estorba, rodea por un punto intermedio
 def ve(x,z,r=.35):
-    VIA=[(2.9,7.4),(2.4,4.6),(.6,5.9),(-.9,6.3),(1.6,9.2),(-.9,8.6)] if hi in('sabana','chocolate') else [(.3,.9),(.15,-.5),(1.3,1.2)]
+    VIA=[(2.9,7.4),(2.4,4.6),(.6,5.9),(-.9,6.3),(1.6,9.2),(-.9,8.6)] if hi in('sabana','chocolate','puerta') else [(.3,.9),(.15,-.5),(1.3,1.2)]
     for k in range(6):
         s=E(f"B.ir({x},{z},{r},.8,240)")
         if 'ATASCO' not in s:return s
@@ -32,7 +32,7 @@ n=E("__milo.his.fase.nRec")
 for i in range(n):
     f=E(f"(()=>{{const f=__milo.his.fase.fu[{i}];return [f.o.x,f.o.z,f.quien||'-',!!f.q?.viejo]}})()");s=ve(f[0],f[1],.48)
     E("B.post({abajo:1});B.espera(50);0");F(f'3{i}a') if i==1 else 0
-    if hi in('sabana','chocolate') and i:E("B.post({abajo:1,pata:1});B.espera(60);0");F(f'3{i}b') if i==1 else 0;E("B.espera(70);B.post({abajo:1});B.espera(50);0")
+    if hi in('sabana','chocolate','puerta') and i:E("B.post({abajo:1,pata:1});B.espera(60);0");F(f'3{i}b') if i==1 else 0;E("B.espera(70);B.post({abajo:1});B.espera(50);0")
     di('recuerdo',i,f[2:],s,E("__milo.his.fase.esc?.id||'NADA'"));E("B.post();0")
     for t in((2.0,4.0,6.0) if i==0 else (2.4,5.4)):hasta(t,'(__milo.his.fase.esc||{t:99}).t');F(f'4{i}{t}')
     E("B.hasta(()=>!__milo.his.fase.esc,900)");E("B.espera(40);0")
@@ -40,6 +40,11 @@ di(paso());E("B.espera(200);0");F('5acusa')
 malo=[k for k in('mateo','lucia','tyrion') if k!=q][0]
 di('mal',malo,ve(*PU[malo],.85 if malo!='tyrion' else 1.0),ladra(),'|',ladra(),paso());E("B.espera(230);0");di('ayuda',txt())
 di('bien',ve(*PU[q],.85 if q!='tyrion' else 1.0),ladra());E("__milo.ctl.alLadrar();B.espera(5);0");di(paso())
+if paso()=='f-caso-huye':
+    for z in range(36):
+        r=E("window.TORPE=%s;B.hasta('f-caso-fin',%d,()=>{const f=__milo.his.fase,p=f.pos_,m=__milo.milo.pos,C=f.fa_===1&&p.x<.35?{x:-2.5,z:6.6,r:.62}:{x:1.15,z:7.7,r:1.12};let x=p.x,z=p.z;if(window.TORPE){const c=window.COLA=window.COLA||[];c.push([x,z]);if(c.length>24)c.shift();B.dir(c[0][0],c[0][1],.93);return}const A=Math.atan2(m.x-C.x,m.z-C.z),d=Math.hypot(p.x-m.x,p.z-m.z);if(d>.9){let w=Math.atan2(p.x-C.x,p.z-C.z)-A;w=Math.atan2(Math.sin(w),Math.cos(w));const a=A+Math.sign(w)*Math.min(Math.abs(w),.7);if(Math.hypot(m.x-C.x,m.z-C.z)<2.6){x=C.x+Math.sin(a)*C.r;z=C.z+Math.cos(a)*C.r}}B.dir(x,z,1)})"%("true" if os.environ.get("TORPE") else "false",150));F(f'55huye{z:02d}') if z<6 else 0;di(r,E("[__milo.his.fase.toques,+__milo.his.fase.t.toFixed(1),+__milo.milo.vel.toFixed(2)]"))
+        if paso()=='f-caso-fin':break
+    E("B.quieto();0")
 for t in(2.2,5,8.4,11.4,14,18,23.6):hasta(t);F(f'6fin{t}')
 hasta(24.8);g.wait_for_timeout(2500);hasta(26);g.wait_for_timeout(700);F('7panel');di('segundos',E("Math.round(__T/60)"),E("document.querySelector('.caso p')?.textContent"))
 g.click('[data-a=otra]');E("B.hasta('f-caso',1200);B.espera(60);0");di('repite',paso());di([e for e in j.err if 'ERR_FAILED' not in e][:4]);j.fin()

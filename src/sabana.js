@@ -19,6 +19,7 @@ function manta(h, rh, R, tex, mat) {
 // lo que comparte cualquier travesura del jardín: la silla de la abuela, el cojín de Milo y los recuerdos enterrados
 export class EnJardin extends Caso {
   get plano() { return JARDIN; }
+  get donde() { return V(4.7, 1.25, 8.9); }
   cosas() {
     const E = this.e, h = this.h, j = this.j = h.cap2.j; h.cap2.alFinal(); h.cap2 = null;
     const si = silla(); si.position.set(AB.x, 0, AB.z); si.rotation.y = RA; E.add(si); this.W.cajas.push({ x: AB.x, z: AB.z, w: .5, d: .5, h: .6, low: 0, r: .30 }); const r = h.ab.raiz, y = r.position.y; E.add(r); r.position.set(AB.x + Math.sin(RA) * .02, y - .02, AB.z + Math.cos(RA) * .02); r.rotation.set(0, RA, 0);
@@ -38,7 +39,7 @@ export class EnJardin extends Caso {
   actualizar(dt, t) { this.m.quiereCavar = 0; super.actualizar(dt, t); for (const f of this.fu) if (f.tierra && !f.no) { const k = f.k || 0; f.tierra.scale.set(.82 + k * .25, .95 - k * .70, .82 + k * .25); } }
   empieza(dt, T) {
     const h = this.h, m = this.m, una = k => this.una(k); h.bloqueo = true; h.pista(''); h.objetivo(''); m.jadeo = 0; this.duerme(true); const dz = T < 3.7; m.forzado = T < 4.1; m.quiere.agachar = T < 4.1 ? 1 : 0; m.duerme = dz; if (!dz && T < 4) m.cierraOjos = 0; m.alegria = dz ? .05 : .5; if (h.ocio) h.ocio.zz = dz;
-    if (T > .5 && una('t')) h.titulo('¿Quién fue?', this.H.titulo); if (T > 1.2 && una('r')) this.son.suspiro(); if (T > 3.7 && una('a')) { h.cola = []; this.son.voz(5, 1.35); this.son.golpe(.8); m.siente('alerta', 1.6); this.di(this.txt.grito, 3.6); Object.assign(h.quiereP, { b: -.35, a: -.9, bz: .2 }); } if (T > 4.3 && T < 7.6) h.mirada = V(4.7, 1.3, 8.9); m.mirar = T > 3.8 && T < 7.7 ? V(4.7, 1.2, 8.9) : null;
+    if (T > .5 && una('t')) h.titulo('¿Quién fue?', this.H.titulo); if (T > 1.2 && una('r')) this.son.suspiro(); if (T > 3.7 && una('a')) { h.cola = []; this.son.voz(5, 1.35); this.son.golpe(.8); m.siente('alerta', 1.6); this.di(this.txt.grito, 3.6); Object.assign(h.quiereP, { b: -.35, a: -.9, bz: .2 }); } if (T > 4.3 && T < 7.6) h.mirada = this.donde; m.mirar = T > 3.8 && T < 7.7 ? this.donde : null;
     if (T > 7.5 && una('b')) { Object.assign(h.quiereP, { b: 0, a: 0, bz: 0 }); m.siente('culpa', 3.0); this.di(this.txt.sospecha, 2.6); } if (T > 7.5 && T < 10.6) m.mirar = V(AB.x, 1.1, AB.z); if (T > 10.4 && una('c')) { m.siente('tierno', 2.5); this.encarga(); } m.ladeaM = T > 10.6 && T < 13 ? .28 : 0; if (T > 13.6) { m.ladeaM = 0; m.mirar = null; h.bloqueo = false; this.son.capa = 1; this.ir('f-caso'); }
   }
   tomaPrimera(v) { return { fijo: V(v ? 3.25 : 3.05, v ? 1.05 : .85, v ? 6.15 : 6.45), ve: V(v ? 4.25 : 4.05, v ? .68 : .72, 8.6) }; }
