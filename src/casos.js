@@ -11,9 +11,10 @@ export const ACTOS = {
 const DE = { tyrion: ['sentado', 'echado'], lucia: ['bailar', 'saltar', 'pie'], mateo: ['bailar', 'saltar', 'pie'] };
 export const MAPAS = {
   casa: { lugar: 'La casa', sitios: { mesa: ['junto a la mesa', 'la mesa'], alfombra: ['al borde de la alfombra', 'la alfombra'], sofa: ['delante del sofá', 'el sofá'] } },
-  jardin: { lugar: 'El jardín', sitios: { arbol: ['bajo el árbol', 'el árbol'], seto: ['junto al seto', 'el seto'], puerta: ['frente a la puerta', 'la puerta'] } }
+  jardin: { lugar: 'El jardín', sitios: { arbol: ['bajo el árbol', 'el árbol'], seto: ['junto al seto', 'el seto'], puerta: ['frente a la puerta', 'la puerta'] } },
+  parque: { lugar: 'El parque', sitios: { subebaja: ['junto al sube y baja', 'el sube y baja'], farol: ['al pie del farol', 'el farol'], estanque: ['a la orilla del estanque', 'el estanque'] } }
 };
-export const HISTORIAS = { media: { mapa: 'casa', titulo: 'La media perdida', obj: 'la media' }, sabana: { mapa: 'jardin', titulo: 'La sábana voladora', obj: 'la sábana' }, bolso: { mapa: 'casa', titulo: 'El bolso de la abuela', obj: 'el bolso' }, chocolate: { mapa: 'jardin', titulo: 'El chocolate gigante', obj: 'el chocolate' }, puerta: { mapa: 'jardin', titulo: 'La puerta abierta', obj: 'la llave' }, juguetes: { mapa: 'casa', titulo: 'Los juguetes escondidos', obj: 'la canasta' } };
+export const HISTORIAS = { media: { mapa: 'casa', titulo: 'La media perdida', obj: 'la media' }, sabana: { mapa: 'jardin', titulo: 'La sábana voladora', obj: 'la sábana' }, bolso: { mapa: 'casa', titulo: 'El bolso de la abuela', obj: 'el bolso' }, chocolate: { mapa: 'jardin', titulo: 'El chocolate gigante', obj: 'el chocolate' }, puerta: { mapa: 'jardin', titulo: 'La puerta abierta', obj: 'la llave' }, juguetes: { mapa: 'casa', titulo: 'Los juguetes escondidos', obj: 'la canasta' }, cometa: { mapa: 'parque', titulo: 'La cometa perdida', obj: 'la cometa' } };
 // días contados en el calendario de quien juega: cambia a su medianoche
 export const diaN = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 export const fechaDe = n => { const d = new Date(n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };

@@ -1,7 +1,7 @@
 import shutil,os,re,glob,json
 R='/home/claude/milo-juego';D='/home/claude/milo-caso';shutil.rmtree(D,ignore_errors=True);[os.makedirs(f'{D}/{x}') for x in('src','lib','assets')]
 for f in glob.glob(R+'/src/*')+glob.glob(R+'/lib/*'):shutil.copy(f,f.replace(R,D))
-A='milo.glb casa.glb abuela.glb hermano.glb lucia.glb mateo.glb luz_apagada.jpg luz_feliz.jpg afuera.jpg puerta.jpg casa.json jardin.glb jardin.json luz_suelo.jpg luz_jardin.jpg hoja_suelta.png pasos.mp3 portada_casa_h.jpg portada_casa_v.jpg'.split()+[os.path.basename(f) for f in glob.glob(R+'/assets/*.mp3')]
+A='milo.glb casa.glb abuela.glb hermano.glb lucia.glb mateo.glb luz_apagada.jpg luz_feliz.jpg afuera.jpg puerta.jpg casa.json jardin.glb jardin.json luz_suelo.jpg luz_jardin.jpg hoja_suelta.png parque.glb parque.json ninos.glb luz_suelo_p.jpg luz_parque.jpg pasos.mp3 portada_casa_h.jpg portada_casa_v.jpg'.split()+[os.path.basename(f) for f in glob.glob(R+'/assets/*.mp3')]
 for f in set(A):shutil.copy(f'{R}/assets/{f}',f'{D}/assets/{f}')
 s=open(R+'/index.html').read()
 s=s.replace('<html lang="es">','<html lang="es" data-caso="1">',1).replace('<title>Milo</title>','<title>Milo: ¿Quién fue?</title>',1)
